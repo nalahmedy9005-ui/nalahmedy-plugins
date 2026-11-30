@@ -1,0 +1,25 @@
+{
+  "id": "",
+  "name": "",
+  "status": "draft",
+  "version": 1,
+  "master_reference": {
+    "file": "",
+    "sha256": "",
+    "size_px": [0, 0],
+    "read_only": true,
+    "shows": ""
+  },
+  "style": "",
+  "body": { "build": "", "proportions": { "forbidden": [] } },
+  "identity_locks": { "face": "", "glasses": "", "beard": "", "hair": "" },
+  "default_outfit": { "editable": true, "items": [] },
+  "not_identity": [],
+  "poses": {},
+  "motion_interaction": {
+    "anchors": [],
+    "rules": ["لا يغطي أي عنصر الوجه"]
+  },
+  "consistency_rules": ["لا تعكس الصورة أفقيًا"],
+  "generation_policy": { "requires_explicit_approval": true, "paid_api_allowed_by_default": false }
+}

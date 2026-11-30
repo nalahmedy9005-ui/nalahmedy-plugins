@@ -1,0 +1,15 @@
+{
+  "name": "nalahmedy-video",
+  "owner": {
+    "name": "Naif Alahmedy",
+    "url": "https://www.youtube.com/@nalahmedy"
+  },
+  "description": "Naif Alahmedy's video editing plugin for Claude Code",
+  "plugins": [
+    {
+      "name": "nalahmedy-video",
+      "source": "./",
+      "description": "9 skills: cinematic montage · Claude reacts · talking-head reels · 3D motion explainers · podcasts · beat-synced montage · covers & thumbnails · DaVinci Resolve · long explainers (pop-out cam box, hook, behind-the-scenes screen)"
+    }
+  ]
+}

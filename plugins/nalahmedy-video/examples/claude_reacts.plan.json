@@ -1,0 +1,131 @@
+{
+ "name": "كلود يرد - كلود يمنتج الشورت",
+ "capcut": "كلود يمنتج الشورت - ردود كلود",
+ "size": [
+  3840,
+  2160
+ ],
+ "fps": 30,
+ "work": ".",
+ "sources": {
+  "V": "../../davinci resolve/1. خليت كلود يمنتج شورت كامل في دافنشي ريزولف… وأنا أتفرّج.mp4",
+  "SFX": "<مسار مجلد مؤثراتك الصوتية>"
+ },
+ "clips": [
+  {
+   "file": "V",
+   "at": 0,
+   "dur": 648.66,
+   "src": 0,
+   "speed": 1.0,
+   "vol": 1.0,
+   "label": "الفيديو الأصلي (بصوته)"
+  }
+ ],
+ "overlays": [
+  {
+   "name": "c1_love",
+   "type": "claude",
+   "at": 234.7,
+   "dur": 4.2,
+   "text": "خجلتني والله",
+   "emoji": "😳",
+   "mood": "shy",
+   "corner": "br"
+  },
+  {
+   "name": "c2_cool",
+   "type": "claude",
+   "at": 291.2,
+   "dur": 4.0,
+   "text": "وهذا لسه أول الشغل",
+   "emoji": "😎",
+   "mood": "cool",
+   "corner": "br"
+  },
+  {
+   "name": "c3_happy",
+   "type": "claude",
+   "at": 429.6,
+   "dur": 3.8,
+   "text": "من ذوقك يا نايف",
+   "emoji": "🧡",
+   "mood": "happy",
+   "corner": "br"
+  },
+  {
+   "name": "c4_laugh",
+   "type": "claude",
+   "at": 455.9,
+   "dur": 4.2,
+   "text": "لا تستعجلني.. الفن ياخذ وقته",
+   "emoji": "😂",
+   "mood": "laugh",
+   "corner": "br"
+  },
+  {
+   "name": "c5_oops",
+   "type": "claude",
+   "at": 554.6,
+   "dur": 4.4,
+   "text": "أوبس.. صح نسيته! ثواني وأعزله",
+   "emoji": "😅",
+   "mood": "think",
+   "corner": "br"
+  },
+  {
+   "name": "c6_wink",
+   "type": "claude",
+   "at": 572.3,
+   "dur": 3.6,
+   "text": "قلت لك ثواني",
+   "emoji": "😉",
+   "mood": "cool",
+   "corner": "br"
+  }
+ ],
+ "audio": [
+  {
+   "file": "SFX/small_whoosh_chimes_1.wav",
+   "at": 234.65,
+   "dur": 1.2,
+   "vol": 0.3,
+   "label": "كلود يطلع 1"
+  },
+  {
+   "file": "SFX/small_whoosh_chimes_2.wav",
+   "at": 291.15,
+   "dur": 1.2,
+   "vol": 0.3,
+   "label": "كلود يطلع 2"
+  },
+  {
+   "file": "SFX/small_whoosh_chimes_3.wav",
+   "at": 429.55,
+   "dur": 1.2,
+   "vol": 0.3,
+   "label": "كلود يطلع 3"
+  },
+  {
+   "file": "SFX/small_whoosh_chimes_fast_2.wav",
+   "at": 455.85,
+   "dur": 1.2,
+   "vol": 0.3,
+   "label": "كلود يطلع 4"
+  },
+  {
+   "file": "SFX/medium_whoosh_chimes_4.wav",
+   "at": 554.55,
+   "dur": 1.3,
+   "vol": 0.25,
+   "label": "كلود يطلع 5"
+  },
+  {
+   "file": "SFX/medium_whoosh_chimes_6.wav",
+   "at": 572.25,
+   "dur": 1.3,
+   "vol": 0.25,
+   "label": "كلود يطلع 6"
+  }
+ ]
+}

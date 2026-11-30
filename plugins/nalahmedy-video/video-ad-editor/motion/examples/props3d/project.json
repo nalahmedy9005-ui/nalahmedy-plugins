@@ -1,0 +1,7 @@
+{ "name":"trial-reels","fps":60,"width":1080,"height":1920,"bpm":100,"beatsPerBar":4,"beatOffset":0,
+ "palette":{"bg":"#141414","ink":"#F1ECE1","acc":"#D97757","clay":"#B85F42","hi":"#EBA98F","mut":"#9A938A","onAcc":"#FFFFFF"},
+ "fonts":{"display":"Tajarib","body":"Cairo","num":"Inter","kufi":"Tajarib"},
+ "extraFonts":[{"family":"Tajarib","file":"assets/tajarib.otf","weight":"700"}],
+ "images":{},"post":{"grain":0.03,"vignette":0.2},
+ "timing":{"snap":"none","keepOriginal":true},"sections":[{"name":"intro","at":0}],
+ "scenes":[{"id":"film","file":"scenes/film.js","lines":[]}] }

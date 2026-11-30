@@ -1,0 +1,12 @@
+{
+  "name": "nalahmedy-plugins",
+  "owner": { "name": "Naif Alahmedy", "url": "https://www.youtube.com/@nalahmedy" },
+  "plugins": [
+    {
+      "name": "nalahmedy-video",
+      "source": "./plugins/nalahmedy-video",
+      "description": "مونتاج نايف الأحمدي لكلود كود — موشن، دافنشي، كاب كت، شروحات، كفرات، حزمة نشر.",
+      "version": "2.24.0"
+    }
+  ]
+}

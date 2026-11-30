@@ -1,0 +1,226 @@
+[
+ {
+  "id": "tag_raw",
+  "type": "tag",
+  "text": "قبل: خام"
+ },
+ {
+  "id": "tag_after",
+  "type": "tag",
+  "text": "بعد: صفحة الإيديت"
+ },
+ {
+  "id": "tag_claude",
+  "type": "tag",
+  "text": "كلود يمنتج بنفسه"
+ },
+ {
+  "id": "title",
+  "type": "title",
+  "t1": "صفحة الإيديت",
+  "t2": "{DaVinci Resolve 21}"
+ },
+ {
+  "id": "ch1",
+  "type": "chapter",
+  "num": "1",
+  "text": "الواجهة والتنقل"
+ },
+ {
+  "id": "ch2",
+  "type": "chapter",
+  "num": "2",
+  "text": "القص"
+ },
+ {
+  "id": "ch3",
+  "type": "chapter",
+  "num": "3",
+  "text": "السبيد رامب"
+ },
+ {
+  "id": "ch4",
+  "type": "chapter",
+  "num": "4",
+  "text": "الكيفريم"
+ },
+ {
+  "id": "ch5",
+  "type": "chapter",
+  "num": "5",
+  "text": "النص العربي"
+ },
+ {
+  "id": "ch6",
+  "type": "chapter",
+  "num": "6",
+  "text": "الكابشن التلقائي"
+ },
+ {
+  "id": "ch7",
+  "type": "chapter",
+  "num": "7",
+  "text": "الانتقالات و PiP"
+ },
+ {
+  "id": "co_u1",
+  "type": "callout",
+  "text": "{Media Pool} ملفاتك  ·  {Inspector} الإعدادات  ·  {Timeline} الشغل"
+ },
+ {
+  "id": "co_u3",
+  "type": "callout",
+  "text": "[L] تشغيل  [K] إيقاف  [J] رجوع"
+ },
+ {
+  "id": "co_c1",
+  "type": "callout",
+  "text": "{Timeline} ← {Razor}  [Ctrl + B]"
+ },
+ {
+  "id": "co_c2",
+  "type": "callout",
+  "text": "{Edit} ← {Ripple Delete}  [Shift + Backspace]"
+ },
+ {
+  "id": "co_c3",
+  "type": "callout",
+  "text": "الشفرة [B]   التحديد [A]"
+ },
+ {
+  "id": "co_c4",
+  "type": "callout",
+  "text": "{Edit} ← {Delete Gaps}"
+ },
+ {
+  "id": "co_s1",
+  "type": "callout",
+  "text": "{Retime Controls}  [Ctrl + R]"
+ },
+ {
+  "id": "co_s2",
+  "type": "callout",
+  "text": "سريع 400% ← بطيء 25% ← سريع 400%"
+ },
+ {
+  "id": "co_s4",
+  "type": "callout",
+  "text": "{Ease In and Out} = مقابض بيزير (جديد 21)"
+ },
+ {
+  "id": "co_s5",
+  "type": "callout",
+  "text": "{Retime Process} ← {Optical Flow}"
+ },
+ {
+  "id": "co_k1",
+  "type": "callout",
+  "text": "الماسة ◆ = كيفريم"
+ },
+ {
+  "id": "co_t1",
+  "type": "callout",
+  "text": "{Effects} ← {Titles} ← {Text+}"
+ },
+ {
+  "id": "co_t2",
+  "type": "callout",
+  "text": "الحل: خط يدعم العربي ({Tajawal})"
+ },
+ {
+  "id": "co_t3",
+  "type": "callout",
+  "text": "{Fusion Titles} = عناوين متحركة جاهزة"
+ },
+ {
+  "id": "co_b1",
+  "type": "callout",
+  "text": "{Timeline} ← {AI Tools} ← {Create Subtitles from Audio}  ·  مدفوعة {Studio}"
+ },
+ {
+  "id": "co_b2",
+  "type": "callout",
+  "text": "فعّل ✓ {Enable Extended Language Support}"
+ },
+ {
+  "id": "co_b4",
+  "type": "callout",
+  "text": "بحث واستبدال للكابشن (جديد 21)"
+ },
+ {
+  "id": "co_r1",
+  "type": "callout",
+  "text": "{Insufficient handles} ← {Trim Clips}"
+ },
+ {
+  "id": "co_r2",
+  "type": "callout",
+  "text": "الانتقالات في قناة التليجرام · الرابط بالبايو"
+ },
+ {
+  "id": "co_p1",
+  "type": "callout",
+  "text": "{Picture in Picture} (جديد 21)"
+ },
+ {
+  "id": "yt0",
+  "type": "yt",
+  "title": "شرح صفحة الإيديت في دافنشي ريزولف 21",
+  "like": false,
+  "sub": false,
+  "bell": false
+ },
+ {
+  "id": "yt1",
+  "type": "yt",
+  "title": "شرح صفحة الإيديت في دافنشي ريزولف 21",
+  "like": true,
+  "sub": false,
+  "bell": false
+ },
+ {
+  "id": "yt2",
+  "type": "yt",
+  "title": "شرح صفحة الإيديت في دافنشي ريزولف 21",
+  "like": true,
+  "sub": true,
+  "bell": false
+ },
+ {
+  "id": "yt3",
+  "type": "yt",
+  "title": "شرح صفحة الإيديت في دافنشي ريزولف 21",
+  "like": true,
+  "sub": true,
+  "bell": true
+ },
+ {
+  "id": "claude",
+  "type": "claude",
+  "text": "اشتركت ولا للحين؟ 😄"
+ },
+ {
+  "id": "end",
+  "type": "end",
+  "t1": "هذي صفحة الإيديت كاملة",
+  "t2": "القادم أقوى",
+  "t3": "الحلقة الجاية: صفحة الألوان {Color}"
+ },
+ {
+  "id": "endtext",
+  "type": "endtext",
+  "t1": "هذي صفحة الإيديت كاملة",
+  "t2": "القادم أقوى",
+  "t3": "الحلقة الجاية: صفحة الألوان {Color}"
+ },
+ {
+  "id": "co_pr1",
+  "type": "callout",
+  "text": "زر الخيارات ← {Create Transform Preset} ← {Load Preset}"
+ },
+ {
+  "id": "co_r3",
+  "type": "callout",
+  "text": "انتقالاتي كلها في قناة التليجرام · الرابط بالبايو"
+ }
+]
