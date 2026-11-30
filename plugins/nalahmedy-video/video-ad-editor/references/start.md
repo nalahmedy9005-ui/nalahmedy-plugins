@@ -7,13 +7,31 @@
 
 ---
 
-## قبل أي شي — نصيحة الموديل والجهد (مرة وحدة بالجلسة)
-أول رسالة بالجلسة، قل للمستخدم بسطرين (ولا تكررها):
-> «للنتيجة الأقوى: **Opus 5.5** والجهد **max**. يصرف من حدّك أكثر، بس المونتاج يطلع أحسن بوايد.»
-- **بالشات (claude.ai / التطبيق):** من قائمة الموديل جنب زر الإرسال ← Opus 5.5 ← Effort ← Max.
-- **Claude Code (الطرفية، الديسكتوب، تبويب Code بالجوال):** يكتب `/model opus` ثم `/effort max`.
-- لو هو أصلاً على Opus 5.5 (تعرف موديلك) قل الجهد بس. لا تقترح «ultracode» للمونتاج: يقسم الشغل على وكلاء وكل واحد يرسم بذوق، والصرف يتضاعف — وكيل واحد بجهد max أحسن لفيديو واحد.
-- لا تعطي أرقام صرف أو دقائق — ما انقاست.
+## Step -1 — Model suggestion (every skill, once per session, before anything else)
+
+Editing quality depends on the model and the effort level. Check yourself first, then at most one gentle suggestion. Never a gate.
+
+1. **Check:** you know your own model ID. If effort is visible to you, check it too; if not, treat it as unknown.
+2. **Already good** (Opus 5.5 or a stronger model, and effort `high` or above) → say nothing. Continue.
+3. **Otherwise** write the user two short lines in THEIR language (Arabic by default, Kuwaiti dialect if they use it), then continue the work in the same turn:
+   > «للمونتاج أنصحك بـ**Opus 5.5 أو أقوى** وبجهد **high أو أعلى** — النتيجة تطلع أحسن بوايد. تقدر تغيّرها وتكمل، وأنا ماشي بشغلي.»
+4. **How to switch** (only if they ask or look unsure):
+   - Chat (claude.ai / app): model menu next to the send button → Opus 5.5 or newer → Effort → High or above.
+   - Claude Code (terminal, desktop, mobile Code tab): `/model opus` then `/effort high`.
+5. **Rules:**
+   - ⛔ Never block, never refuse, never wait for an answer. It is a suggestion, not a requirement.
+   - Once per session. If they ignore it or say no, drop it for good.
+   - No cost, speed or minute figures — none were measured.
+   - Do not suggest `ultracode` for a single video: it splits the work across agents and each draws with its own taste. One agent at high effort is better.
+
+## قبل أي تنفيذ — وسّع الطلب
+
+برومبت المستخدم القصير بداية، مو خطة. نفس البرومبت يطلع ضعيف لو نفذته حرفياً.
+1. اقرأ `references/pro-editor.md`. هذا علم المونتاج المشترك.
+2. اكتب لنفسك خطة كاملة قبل الرسم: المواد، الجمل، اللقطات، الحركة، ومصدر كل رقم.
+3. لو الموضوع منتج وفيه تعليق صوتي فوق لقطات، روح لسكل `review-video`.
+4. كل أداة ناقصة دوّرها بالجهاز ونزّلها بعد موافقة بجملة وحدة. لا تختصر الشغل بسبب نقص أداة بصمت.
+5. قل للمستخدم بسطر لو الناقص يأثر على الجودة.
 
 ## الخطوة 0 — جهّز بصمت
 
@@ -38,7 +56,17 @@ bash scripts/00_setup.sh --install
 
 جهّز مجلد شغل، وانسخ له `scripts/compose.REFERENCE.html` باسم `compose.html`.
 
-### 💡 نصايح من ريل بوبيان (6.0)
+### 🎯 ملف الذوق — اقرأه أول كل شغل (6.5)
+```bash
+python3 scripts/41_review.py taste show
+```
+- قواعد تعلّمناها من ملاحظاته اللي نجحت (`~/.video-ad-editor/taste.md` — برّا البلقن، التحديث ما يمسحه). **طبّقها قبل القواعد العامة.**
+- كل ملاحظة منه تنفّذها وبعدها يعتمد (أو يقول «زين/تمام») ← احفظها قاعدة عامة تنفع الفيديو الجاي:
+  `python3 scripts/41_review.py taste add "<القاعدة>" --tag <كابشن|موشن|صوت|قص|ألوان|عام> --why "<وين صارت>"`
+  - عامة: «المربع على الكتابة نفسها بالمنتج، مو بالعين» — مو «حرّك المربع 20px».
+  - تتعارض مع قديمة؟ `drop <رقم>` القديمة وقله بسطر.
+
+### 💡 نصايح من ريل بنك (6.0)
 - **مقاطع آيفون كثيرة (HLG/HDR) تبي تدمجها بفيديو واحد؟ حوّل كل مقطع SDR أول، بعدين ادمج.**
   `03_cut_zoom.py` يكشف HDR بالملف الواحد بس — الدمج بـffmpeg قبلها يضيّع وسم HLG فتطلع الألوان باهتة/برتقالية بلا ما ينكشف.
   ```bash
@@ -146,7 +174,7 @@ python3 scripts/00_onboard.py onacc <work>
 | `outro` | كرت الختام `{l1,l2,chips,cta,word,sub}` |
 | `hook` | جملة هوك مكتوبة لريلات البودكاست — يكتبها `22_hook.py apply`، لا تكتبه باليد |
 
-**إعلان فخم هادي** (نايف 17 أكتوبر): `"capStill": true` + `"bar": false`، وأي `FX.doorway` يفتح على وجهه ياخذ `zoomB: false` (بلا زوم على الوجه).
+**إعلان فخم هادي** (المستخدم 17 أكتوبر): `"capStill": true` + `"bar": false`، وأي `FX.doorway` يفتح على وجهه ياخذ `zoomB: false` (بلا زوم على الوجه).
 
 **`hookZoom` بالتفصيل:**
 - بعد الخطوة 6 شغّل `python3 scripts/22b_hook_center.py <work>` — يكتب `hookCenter` على وجهه.

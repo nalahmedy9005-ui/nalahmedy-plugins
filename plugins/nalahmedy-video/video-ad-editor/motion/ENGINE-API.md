@@ -66,6 +66,21 @@ Rules:
 - Keep every scene inside the reels safe zone. No text at y 0–150 or y 1620–1920 (1500–1620 is a caution band), and none at x 950–1080 while y is 1100–1750. Check with `--safe`.
 - Digits are Western. Every ctx text helper converts Arabic-Indic digits automatically, and `ctx.num()` formats with `en-US`.
 
+### 2b. Stage: a fixed frame for the whole film (`MOTION.stage`)
+A film reads as **one continuous shot** when the frame and the title never move and only the content inside a window changes. Set `"stage": "scenes/stage.js"` in `project.json` (loaded before the scenes):
+```js
+MOTION.stage({
+  window: t => t < 3.2 ? null : { x: 60, y: 350, w: 960, h: 1050, r: 34 },   // null = full frame (e.g. during an opener)
+  setup(ctx) { … },
+  under(t, lt, ctx) { … },   // painted first: background, grid, glow
+  over(t, lt, ctx) { … },    // painted last: fixed title, ctx.text.slot subtitle, frame lines, progress bar
+});
+```
+Every scene and every transition is composited into a layer and clipped to the window, then `over` is drawn on top. So a `push` between two scenes slides only inside the window while the title and the frame stay still. Scenes can read the rect with `ctx.win(t)` and should keep their content inside it. A scene that paints a full-frame background is fine, because the clip hides the rest.
+
+### Motion blur (`project.motionBlur`)
+`"motionBlur": { "samples": 8, "shutter": 0.6, "transitions": true, "ranges": [[a, b]] }` gives real motion blur: each blurred frame is the average of `samples` renders spread over the shutter (`shutter` 0.5 = 180°). It is applied during every non-cut transition (`transitions`), inside absolute `ranges`, and inside a scene's own `blur: [[lt0, lt1]]` windows (or `blur: true`). Cost is ×samples on those frames only. `render.js … --no-blur` turns it off for fast drafts.
+
 ### Transitions
 A scene's `transition` blends it in over the previous scene during the window `[start - dur/2, start + dur/2]`. In that window both scenes draw into their own layers, so `lt` of the incoming scene goes negative and `lt` of the outgoing scene exceeds its duration.
 Available types are `cut`, `crossfade`, `dip` (color), `flash`, `wipe` (dir `rtl|ltr|up|down`, `bar`, `color`), `push` (dir), `zoom`, `iris` (`at:[x,y]`, `ring`), `blinds` (`n`) and `glitch`. Add `ease: 'expoInOut'` to reshape k.
@@ -87,13 +102,27 @@ For a custom transition, set `type: (X, A, B, k, opts) => {…}`. A and B are th
 | | `text.drawLayout(X,L,x,y,{align,color,perWord:(i,word,box)=>({alpha,dx,dy,scale,rot,color,reveal,clipUp,clip,stroke,shadow,skip})})` returns the word boxes. `reveal` is an RTL wipe mask from 0 to 1. `clipUp` masks at the baseline so a word can rise out of it. |
 | | `text.kashida(X,str,targetW,{font…})` returns `{text,scaleX,count}`. It inserts tatweel only at legal joins and keeps the lam-alef ligature. `text.drawKashida(X,str,x,y,w,opts,amount0to1)` animates a line from its natural width to width `w`. |
 | | `text.fit(X,str,{family,weight,box:{w,h},min,max,maxLines})` returns `{size,layout}`. `text.typeSub(str,k)` is a typewriter substring that keeps the joining form through ZWJ. `text.westernDigits(s)`. `num(v,decimals)`. `font(family,weight,size)` gives a CSS font string. |
+| stage | `win(t)` returns the stage window `{x,y,w,h,r}` (full frame without a stage). `text.slot(X,t,[[t0,'نص'],[t1,'نص']],{x,y,size,family,weight,color,dur,stagger,instant})` is a fixed text slot: at each key the old words leave upward and the new ones rise from below, word by word, inside a clipped band. Use it for the line under a fixed title. |
+| 3D wall | `slideWall({cols,rows,hero,win,card:(X,w,h,i,isHero)=>{},times:{pop,fly,land},from:{cam,look,roll},via:{…},texW,fov,slab})` builds a wall of thick 3D cards (call it in `setup`). `wall.draw(X, lt)` flies a rolling camera across the wall, then lands it straight on the hero card so that the card covers the stage window pixel for pixel (`tone:'none'`, unlit face). Draw the hero face with the same function as the next scene's first frame and the cut is invisible (a mean diff of 2.4/255 in the example). Give the wall scene `blur: [[…]]` for the flight. |
 | 3D | `stage3D({fov,near,far,camera:[x,y,z],lookAt,background:null\|'#hex',env:'room',bloom:{strength,radius,threshold},tone:'aces'\|'agx'\|'neutral'\|'none',exposure,rgbShift,vignette,fxaa,samples})` returns `{THREE,scene,camera,composer,renderer,bloom,draw(X?,{alpha,blend,filter,exposure}),orbit(az,el,dist,target),add(obj)}` |
 | | `st.draw(X)` renders the stage and composites it at that point of your 2D code. Z-order is simply call order: 2D under, then `st.draw()`, then 2D over. All stages share one WebGLRenderer, with transparent clear and premultiplied-correct tone mapping, so bloom halos composite cleanly over 2D. |
 | | `textPlane(str,{family,weight,size,height,color,glow,lit})` makes a canvas-texture mesh. `glow>1` pushes it to HDR so bloom catches it. `extrudedText(str,{height,depth,layers,color,sideColor,sideColor2,glow})` is a stacked-layer "extruded" look. `textTexture(str,opts)`. |
 | | `THREE`, `RoundedBoxGeometry`, `BufferGeometryUtils`, `EffectComposer`, `RenderPass`, `UnrealBloomPass`, `OutputPass`, `ShaderPass`, `renderer()` |
 | particles | `particles3D({count,seed,geometry:'sphere'\|'box'\|'tetra'\|'octa'\|'plane'\|'rounded'\|BufferGeometry,glow,color,material,spawn:(i,r)=>({p,v,s,spin,delay,life,color}),gravity,drag,sizeOverLife})` returns `{mesh,update(lt)}`. Motion is analytic, so any t works. `particles2D({count,seed,spawn:(i,r)=>({x,y,vx,vy,r,color,delay,life,shape}),gravity,drag})` returns `{draw(X,lt,alpha)}`. |
 | strokes | `drawPath(X, svgPathD \| [[x,y],…], k, {width,color,cap,smooth,glow,glowColor,tip:{r,color,glow},from})` draws a hand-drawn stroke and returns the pen tip `[x,y]`. `pathInfo(src)` returns `{len,at(l),path}`. |
+| Disney | `D` (= `FX.D`): `move(t,{at,dur,antic,over,feel})` anticipation → move → overshoot → settle · `squash(t,{at,amount})` volume-preserving `{sx,sy}` · `stretch(vx,vy)` · `lag(t,i,{lag})` follow-through · `arc(a,b,k,bend)` · `secondary(t,at)` · `stagger(i,n,{from,budget})` (total ≤ 0.5 s) · `stage(t,{at,hero})` · `dur(kind,{feel,dist,exit})` · `feel(name)` · `spring(name)(s)`. Named curves for `at`/`kf`: `enter` `exit` `move` `settle` `ambient` `bounce` `elastic`. Guide: `references/moves.md` §3ع |
+| depth of field | `FX.depth(ctx,t,{layers:[{z,name,draw:(Y)=>{}}],focus,aperture,max,breathe})` — far blurs, near stays sharp; `focus` is a z, a layer name, keys `[[t,'name'],[t2,z,'ease']]` (rack focus) or `t=>z`. Blur runs on a downscaled copy, so it stays cheap. |
+| physics | `await FX.physics(ctx,{dur,gravity,floor,walls,statics,bodies:[{type:'box'\|'ball'\|'word',…,at,upright,squash}]})` in `setup` → `{draw(X,lt), pose(i,lt), hits, sfx()}`. Rapier 2D (vendor/rapier, Apache-2.0), fixed 1/120 s step precomputed from zero in setup, so any frame in any order is identical. `render.js preview` writes `renders/physics-sfx.json`. |
 | motion-kit | `MK` is `scripts/motion-kit.js` (odometer, statCard, lineChart, compareBars, kinetic, techFrame, timeline, commentBox, stamp, statGrid, iconArray, burst, shake). The globals `X, BG, INK, ACC, CLAY, MUT, FONT` are shimmed from the project palette before every draw, so you can call `ctx.MK.odometer(t, {...})` directly. |
+
+### Real devices, physics springs and 3D words (`motion/kit3d.mjs`)
+Not part of `ctx`; import it from a scene with `import * as K from '/motion/kit3d.mjs'`. Guide: `references/devices-3d.md`. Working example: `motion/examples/devices-3d/`.
+| group | exports |
+|---|---|
+| physics | `springStep(u,f,z)` · `track(v0,[{at,to,f,z,antic}])` (several spring targets in a row) · `throwOut` · `speed` · `camRig(t,[{at,pose,f,z,roll,zoom}])` + `applyCam(cam,r)` |
+| devices | `await loadDevice(ctx,'phone'\|'mac',{url,height\|width,shot,screenMat,hideScreen,tint})` · `fallbackDevice` · `studio(ctx,st,{floorY,grid})` · `shotTexture(ctx,imgName)` · `screenPoint` · `zoomPose(THREE,dev,u,v,d)` · `hideGlass(devs,on)` · `sheen(ctx,dev).set(k,a)` · `wireDraw(ctx,dev).set(y,on)` (needs `renderer.localClippingEnabled`) · `featureRing(ctx,cam,dev,[u0,v0,u1,v1],k,alpha)` |
+| 3D words | `await loadWords(url)` + `await ready3DText()` then `word3D(ctx,text,{depth,bevel,face,side})`; paths come from `scripts/45_text3d.py` |
+| sound | `whooshes(fn,{from,to,r,thr,pitch})` · `dedupeCues` — used by `scripts/46_motion_sfx.mjs <proj>` with `<proj>/motion.mjs` |
 
 ## 4. Example: 3D scene with bloom
 ```js
@@ -139,6 +168,8 @@ MOTION.scene({ id: 'faster',
     this.bits.draw(X, lt);
   } });
 ```
+
+Working example of 2b + motion blur + the wall: `motion/examples/stage-wall/` (18.6 s). Read it to see how the pieces fit, then build your own from the script's meaning, because it is not a template.
 
 ## 6. Commands
 ```bash
