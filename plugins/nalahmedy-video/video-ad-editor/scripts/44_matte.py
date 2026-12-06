@@ -43,7 +43,10 @@ if todo:
     # كرت الشاشة أول لو موجود (تجربة عزيز: كرت إنفيديا خلّاه أسرع بواجد) — CUDA ← DirectML (ويندوز) ← المعالج.
     # ⛔ CoreML بالماك لا: يعلّق المحرّك العصبي وقراءة النص. GPU=0 يجبر المعالج.
     try:
-        import onnxruntime as ort; have = ort.get_available_providers()
+        import onnxruntime as ort
+        try: ort.preload_dlls()   # ويندوز/لينكس: مكتبات CUDA المنصّبة بـpip (onnxruntime-gpu[cuda,cudnn]) — بلاها الكرت ما ينلقط ويرجع للمعالج بصمت
+        except Exception: pass
+        have = ort.get_available_providers()
     except Exception: have = []
     prov = [p for p in ("CUDAExecutionProvider", "DmlExecutionProvider") if p in have and os.environ.get("GPU") != "0"] + ["CPUExecutionProvider"]
     print(f"  القص على: {'كرت الشاشة (' + prov[0] + ')' if len(prov) > 1 else 'المعالج'}")

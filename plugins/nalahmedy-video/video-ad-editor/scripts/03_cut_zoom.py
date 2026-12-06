@@ -43,7 +43,7 @@ Z=([1.00,1.00,1.04,1.00,1.00,1.06,1.00,1.03] if CALM
 MINHOLD=4.0 if CALM else 0.0
 print("الإيقاع:", "هادي (زوم أخف · لا تغيير قبل 4 ثوانٍ)" if CALM else "عادي")
 p=subprocess.run(["ffprobe","-v","error","-select_streams","v:0","-show_entries",
-   "stream=width,height","-of","csv=p=0:s=x",SRC],capture_output=True,text=True).stdout.strip()
+   "stream=width,height","-of","csv=p=0:s=x",SRC],capture_output=True,text=True).stdout.strip().splitlines()[0].strip()   # أول سطر بس: بعض الملفات (mov بصوت pcm) تطبع المقاس مرتين
 SW,SH=[int(x) for x in p.split("x")[:2]]
 fc=[];v=[];a=[]
 zi=0; held=0.0; ZS=[]

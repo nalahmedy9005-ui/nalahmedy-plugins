@@ -2536,6 +2536,32 @@
    },
    "bonus": false,
    "manual": true
+  },
+  {
+   "n": 110,
+   "id": "newsDesk",
+   "name": "المذيع والخبر",
+   "sub": "أنت بثلث الشاشة والمصادر تتبدل فوقك",
+   "cat": "card",
+   "role": "card",
+   "energy": 2,
+   "families": [
+    "editorial"
+   ],
+   "cues": [
+    "news",
+    "source"
+   ],
+   "desc": "قالب شورت الأخبار: أنت مقصوص بثلث الشاشة تحت، وفوقك كرت كبير تتبدل فيه لقطات المصدر الحقيقية (صفحة الإعلان، سكرين شوت، رسم بياني) كل 4 إلى 6 ثواني على كلامك، مع قلم يحدد السطر المهم وشارة «المصدر» والكابشن بالجهة الفاضية. يشيل الفيديو كله أو مقطع طويل منه، فما ينختار تلقائي — ينطلب بالاسم. بلا قصّ (ويندوز/لينكس) تطلع بكرت فيديو صغير بنفس المكان.",
+   "preview": "previews/110.mp4",
+   "source": {
+    "label": "ستايل Greenscreen explain من مقال «11 Editing Aesthetics Dominating Short-Form in 2026» (الفكرة بس، والكود مكتوب من الصفر فوق الحركة 60)",
+    "url": "https://www.opus.pro/blog/editing-aesthetics-dominating-short-form-2026"
+   },
+   "bonus": false,
+   "mask": "optional",
+   "mac": false,
+   "manual": true
   }
  ],
  "families": {

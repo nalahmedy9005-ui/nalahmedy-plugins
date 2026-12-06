@@ -3161,5 +3161,80 @@
     return W;
   };
 
+  /* 110 المذيع والخبر — قالب شورت الأخبار كامل: المتحدث مقصوص بثلث الشاشة تحت، وفوقه كرت كبير تتبدل فيه لقطات المصدر الحقيقية
+     (صفحة الإعلان، سكرين شوت، رسم بياني) كل 4–6 ث على كلامه، وتحت الكرت شارة «المصدر» والكابشن بالجهة الفاضية.
+     الفرق عن 60: هناك مصدر واحد ملء الشاشة للحظة وحدة، وهني عدة مصادر تتبدل وتشيل الفيديو كله أو مقطع طويل منه.
+     بلا قصّ: المتحدث بكرت فيديو صغير بنفس المكان، والباقي مثل ما هو. من أول فريم بالفيديو؟ s: -1 وأول مصدر at: -0.6 (داخلين قبل الصفر).
+     o: {s, out, person, video, side='right' (جهة المتحدث — اليمين افتراضي لأنه يغطي حزام أزرار انستقرام بصورة مو بنص),
+         sources:[{at (وقت الدخول — بلاه كل every ث), img (صورة/كانفس محمّل) أو draw:(Y, R, lt)=>{}, label:'anthropic.com',
+                   mark:[x,y,w,h?] (سطر يتحدد بقلم، نِسَب 0..1 من الصورة نفسها — يمشي معها وهي تتحرك؛ ومع draw من الكرت), ltr (القلم يمشي من اليسار — لسطر إنقليزي), pos:'top'|'center', pan=true, scroll=140 (كم بكسل تمشي الصفحة وهي واقفة), from (تبدأ من وين بالصفحة: 0 فوق، 1 = نزلة بطول الكرت)}],
+         every=5, card:{x,y,w,h}, ps=.52 (حجم المتحدث), bg (لون الخلفية — الافتراضي P.bg), prefix='المصدر',
+         lines:[أرقام الجُمل] (يرسم كابشنها بالجهة الفاضية — مع MV.hideCaption للمدى), capSize=60} */
+  const ndTimes = o => { const ev = o.every || 5, S = o.sources || []; return S.map((q, i) => (q.at != null ? q.at : o.s + 0.35 + i * ev)); };
+  const ndCover = (X, im, R, z, pan, pos) => {
+    const iw = im.naturalWidth || im.videoWidth || im.width, ih = im.naturalHeight || im.videoHeight || im.height; if (!iw || !ih) return null;
+    const sc = Math.max(R.w / iw, R.h / ih) * z, dw = iw * sc, dh = ih * sc, ex = dh - R.h;
+    const dy = pos === 'center' ? R.y - ex / 2 : R.y - Math.min(ex, pan);   // pan بالبكسل: الصفحة الطويلة تمشي ببطء وما يطلع السطر المحدد برّا الكرت
+    X.drawImage(im, R.x + (R.w - dw) / 2, dy, dw, dh); return { x: R.x + (R.w - dw) / 2, y: dy, w: dw, h: dh };
+  };
+  FX.newsDesk = (ctx, t, o) => {
+    const { X, P, at } = ctx, S = o.sources || [], T = ndTimes(o), PM = hasP(o), right = (o.side || 'right') !== 'left';
+    const kin = at(t, o.s, o.s + 0.6, 'expoOut'), kout = o.out != null ? at(t, o.out, o.out + 0.5, 'cubicInOut') : 0, k = cl(kin * (1 - kout));
+    if (o.video) o.video(X);
+    if (k <= ON) return;
+    const C = o.card || { x: 60, y: 180, w: 960, h: 930 }, rad = 38;
+    // الخلفية + توهج خفيف بلون الهوية ورا الكرت
+    X.save(); X.globalAlpha = cl(k * 1.4); X.fillStyle = o.bg || P.bg; X.fillRect(0, 0, 1080, 1920);
+    const g = X.createRadialGradient(540, C.y + C.h * 0.5, 80, 540, C.y + C.h * 0.5, 980); g.addColorStop(0, P.acc); g.addColorStop(1, 'rgba(0,0,0,0)');
+    X.globalAlpha = 0.16 * k; X.fillStyle = g; X.fillRect(0, 0, 1080, 1920); X.restore();
+    // كروت المصادر: الحالي يدخل والقديم يطلع (الاتجاه يتبدل: من الجنب ثم من تحت — ما تتكرر نفس الدخلة ورا بعض)
+    let cur = -1; for (let i = 0; i < S.length; i++) if (t >= T[i]) cur = i;
+    const drawCard = (i, a, dx, dy, sc, rot) => {
+      if (a <= ON) return; const q = S[i], lt = t - T[i], nxt = T[i + 1] != null ? T[i + 1] : (o.out != null ? o.out : T[i] + (o.every || 5));
+      X.save(); X.globalAlpha *= a; X.translate(C.x + C.w / 2 + dx, C.y + C.h / 2 + dy); X.rotate(rot); X.scale(sc, sc); X.translate(-(C.x + C.w / 2), -(C.y + C.h / 2));
+      shd(X, 60, 22, 0.38); X.fillStyle = '#FFFFFF'; X.beginPath(); X.roundRect(C.x, C.y, C.w, C.h, rad); X.fill(); noShd(X);
+      X.save(); X.beginPath(); X.roundRect(C.x, C.y, C.w, C.h, rad); X.clip();
+      const hold = cl(lt / Math.max(1, nxt - T[i])), z = 1.02 + 0.05 * hold;
+      let M = C;                                   // مستطيل القلم: الصورة نفسها (يتحرك معها) أو الكرت لو المصدر مرسوم
+      if (q.draw) q.draw(X, C, lt);
+      else { const d = q.img && ndCover(X, q.img, C, z, C.h * (q.from || 0) + (q.pan === false ? 0 : (q.scroll == null ? 140 : q.scroll) * hold), q.pos); if (d) M = d; else { X.save(); X.fillStyle = P.mut || '#888'; X.globalAlpha *= 0.25; X.fillRect(C.x, C.y, C.w, C.h); X.restore(); } }
+      if (q.mark) { const [mx, my, mw, mh] = q.mark, km = at(t, T[i] + 0.9, T[i] + 1.4, 'cubicInOut');
+        if (km > 0) { const w = M.w * mw, h = M.h * (mh || 0.045), x = M.x + M.w * mx, y = M.y + M.h * my;
+          X.save(); X.globalCompositeOperation = 'multiply'; X.globalAlpha = 0.55; X.fillStyle = P.hi || P.acc; X.beginPath();
+          X.roundRect(q.ltr ? x : x + w - w * km, y, w * km, h, Math.min(12, h / 3)); X.fill(); X.restore(); } }
+      X.restore();
+      X.lineWidth = 3; X.strokeStyle = 'rgba(255,255,255,0.22)'; X.beginPath(); X.roundRect(C.x, C.y, C.w, C.h, rad); X.stroke();
+      X.restore();
+    };
+    X.save(); X.globalAlpha = k; X.translate(0, -70 * (1 - kin) - 40 * kout);
+    if (cur >= 0) {
+      const ke = at(t, T[cur], T[cur] + 0.5, 'expoOut'), side = cur % 2 === 0;
+      if (cur > 0 && ke < 1) drawCard(cur - 1, 1 - ke, side ? (right ? 1 : -1) * 90 * ke : 0, side ? 0 : -70 * ke, 1 - 0.07 * ke, 0);
+      drawCard(cur, cl(ke * 1.6), side ? (right ? -1 : 1) * 620 * (1 - ke) : 0, side ? 0 : 520 * (1 - ke), 0.93 + 0.07 * ke, (side ? (right ? -1 : 1) : 0) * 0.05 * (1 - ke));
+    }
+    X.restore();
+    if (ctx.cue) { T.forEach((tt, i) => { if (i > 0) ctx.cue('air', tt - 0.05, { id: 'nd' + i + '@' + o.s, d: 0.45, g: 0.025 }); if (S[i].mark) ctx.cue('pen', tt + 0.9, { id: 'ndm' + i + '@' + o.s, d: 0.45, g: 0.03 }); }); }
+    // شارة المصدر تحت الكرت بالجهة الفاضية (تتبدل مع كل مصدر)
+    const fx0 = right ? 60 : 480, fw = 460, ly = C.y + C.h + 44;
+    if (cur >= 0 && S[cur].label) {
+      const ka = at(t, T[cur] + 0.25, T[cur] + 0.6, 'expoOut') * k, str = (o.prefix === '' ? '' : (o.prefix || 'المصدر') + ': ') + S[cur].label;
+      if (ka > ON) { const L = ctx.text.layout(X, str, { family: 'body', weight: 600, size: 32, maxWidth: 2000 }), pw = Math.min(fw, L.width + 86), px = right ? fx0 : fx0 + fw - pw;
+        X.save(); X.globalAlpha = cl(ka); X.translate(0, 18 * (1 - ka)); X.fillStyle = P.ink; X.globalAlpha *= 0.1; X.beginPath(); X.roundRect(px, ly, pw, 62, 31); X.fill(); X.globalAlpha = cl(ka);
+        X.fillStyle = P.acc; X.beginPath(); X.arc(px + pw - 30, ly + 31, 8, 0, 6.2832); X.fill();
+        X.beginPath(); X.rect(px + 16, ly, pw - 66, 62); X.clip();
+        ctx.text(X, str, px + pw - 52, ly + 42, { family: 'body', weight: 600, size: 32, color: P.ink, align: 'right' }); X.restore(); }
+    }
+    // الكابشن بالجهة الفاضية (اختياري): جُمل caps.json اللي داخل المدى
+    if (o.lines && FX.caption && ctx.lineSpan) for (const ln of o.lines) { const sp = ctx.lineSpan(ln); if (sp && t >= sp.s && t < sp.e + 0.15 && k > 0.5) { FX.caption(ctx, t, { line: ln, x: fx0 + fw / 2, y: ly + 172, size: o.capSize || 60, maxWidth: fw }); break; } }
+    // المتحدث: مقصوص يصغر من مكانه بالفيديو لثلث الشاشة، أو كرت فيديو صغير بلا قصّ
+    const dxp = (right ? 1 : -1) * 250;
+    if (PM) { X.save(); placeP(X, lerpPl({ s: o.ps || 0.52, x: dxp }, k)); shd(X, 46 * k, 0, 0.42 * k); o.person(X); X.restore(); noShd(X); }
+    else { const R = { x: right ? 610 : 50, y: 1250, w: 420, h: 560 }, ka = at(t, o.s + 0.15, o.s + 0.7, 'backOut') * (1 - kout); if (ka > ON) {
+      X.save(); X.globalAlpha = cl(ka); X.translate(R.x + R.w / 2, R.y + R.h / 2 + 260 * (1 - cl(ka))); X.scale(0.9 + 0.1 * cl(ka), 0.9 + 0.1 * cl(ka)); X.translate(-(R.x + R.w / 2), -(R.y + R.h / 2));
+      shd(X, 44, 16, 0.36); X.fillStyle = P.acc; X.beginPath(); X.roundRect(R.x - 6, R.y - 6, R.w + 12, R.h + 12, 46); X.fill(); noShd(X); vidIn(X, o, R, 40); X.restore(); } }
+  };
+  /* أوقات تبدّل المصادر (لتوقيت الأصوات والفحص): FX.newsDesk.times(o) ← [ث…] */
+  FX.newsDesk.times = ndTimes;
+
   G.FX = FX;
 })();

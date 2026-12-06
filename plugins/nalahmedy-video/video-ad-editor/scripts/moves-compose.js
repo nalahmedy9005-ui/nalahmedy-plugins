@@ -27,6 +27,7 @@
      MV.hideCaption(s, e)   يطفي كابشن المحرّك بنافذة (لما FX.caption يرسم الكابشن بداله)
      MV.scene(name, fn, layer?)  = SCENE_LIST.push بنفس safe() — fn(t) تُنادى كل فريم
      MV.cue(k, t, o?)       🔊 صوت مربوط بالحركة (6.5) — 04_render_frames.js cues ← cues.json ← 05_sfx.py
+     MV.img(name)           صورة من مجلد الشغل (لقطات المصادر للحركة 110) — تتحمّل مرة وsettle ينتظرها
      MV.findWord(key, from) أول نطق لكلمة (6.5 — 101 قائمة تنكشف) · MV.json(name) ملف json من مجلد الشغل
      MV.ready(fn)           يشغّل fn بعد init (لما caps.json يوصل) — أي wordTime/lineSpan/hideCaption برّا الرسم يكون داخله
    أدوات النص والتوقيت أدناه منقولة من motion/engine.js (نفس السلوك) — أي تعديل هناك انقله هني. */
@@ -346,8 +347,14 @@
   }
   /* 🆕 6.0 موجة صوته: MV.env(t) = علو صوته الحقيقي عند t (0..1) من env.js (scripts/37_env.py). بلا env.js = 0 */
   function env(t) { const E = G.ENV; if (!E || !E.length) return 0; const i = Math.round(t * 30); return E[Math.max(0, Math.min(E.length - 1, i))] || 0; }
-  const pending = () => [...HELD.values(), ...FONTS.values()].filter(h => !h.ok && !h.bad).length;
-  const settle = () => Promise.all([...HELD.values(), ...FONTS.values()].map(h => h.p));
+  /* 🆕 صورة من مجلد الشغل (110 المذيع والخبر — لقطات المصادر): MV.img('news/a.jpg') يرجّع الصورة ويحمّلها مرة وحدة.
+     التحميل داخل pending/settle، فـ04_render_frames.js ينتظرها ويعيد الفريم — الرسم حتمي. ملف ناقص = تحذير بالكونسول ومكانه رمادي. */
+  const IMGS = new Map();
+  function img(name) { let h = IMGS.get(name); if (!h) { const im = new Image(); h = { im, ok: false, bad: false };
+      h.p = new Promise(r => { im.onload = () => { h.ok = true; r(); }; im.onerror = () => { h.bad = true; console.error('⚠️ MV.img: ما انقرت ' + name); r(); }; }); im.src = name; IMGS.set(name, h); }
+    return h.im; }
+  const pending = () => [...HELD.values(), ...FONTS.values(), ...IMGS.values()].filter(h => !h.ok && !h.bad).length;
+  const settle = () => Promise.all([...HELD.values(), ...FONTS.values(), ...IMGS.values()].map(h => h.p));
   /* الكف (91 بكفّك): palm.js من scripts/29_handtrack.py يعرّف window.palmAt(t) → {x,y,c} أو null. MV.palmAt نفسها بأمان (null بلا palm.js). */
   function palmAt(t) { return typeof G.palmAt === 'function' ? G.palmAt(t) : null; }
   /* الوجه بوقت t (75–87: فقاعة 85 · كاميرا ثانية 86): من face.js (scripts/36_facetrack.py — ماك) بنفس تأطير MV.video.
@@ -413,7 +420,7 @@
     drawPath, pathInfo,
     video, person, panel, hideCaption, scene, ready,
     frameAt, personAt, pending, settle, faceAt, needFont, palmAt, env, overlay,
-    useStyle, get S() { return STY; }, cue, findWord, json,
+    useStyle, get S() { return STY; }, cue, findWord, json, img,
   };
   G.MV = MV;
 })();

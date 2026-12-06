@@ -57,7 +57,8 @@ if(['build','stack','cutout','headout','person'].indexOf(MODE)>=0){
   if(process.platform==='darwin'){
     try{ hasSwift = cp.spawnSync('swiftc',['--version'],{stdio:'ignore'}).status===0; }catch(e){ hasSwift=false; }
   }
-  if(!hasSwift){
+  /* 🆕 2.28: «person» (قصّ بس لحركات البنك 51–61 و110) يشتغل بلا ماك — بيريف نت مباشرة (44_matte.py). الباقي يحتاج وجه/حدود من Vision فيبقى ماك بس. */
+  if(!hasSwift && MODE!=='person'){
     console.log('⛔ «الكلام ورا الشخص» يحتاج ماك + swiftc — نظامك: '+process.platform);
     console.log('   بقية السكل يشتغل عادي: الكابشن والموشن قرافكس والمؤثرات والختام.');
     process.exit(20);
@@ -94,6 +95,19 @@ if(MODE==='cutout'||MODE==='headout'||MODE==='person'){
   const NVF2=fs.readdirSync(W+'vfr').filter(f=>f.endsWith('.jpg')).length;
   const f0=Math.max(1,Math.floor(a*FPS)+1), f1=Math.min(NVF2,Math.ceil(b*FPS)+1);
   fs.mkdirSync(W+'bt/src',{recursive:true}); fs.mkdirSync(W+'bt/mask',{recursive:true}); fs.mkdirSync(W+'bt/person',{recursive:true});
+  if(process.platform!=='darwin'){   /* 🆕 2.28 ويندوز/لينكس: person بس (الفحص فوق) — بيريف نت يقصّ من vfr مباشرة ويكتب bt/mask + bt/person */
+    const py=[process.env.PYTHON,'python3','python'].filter(Boolean).find(c=>{ try{ return cp.spawnSync(c,['-c','import rembg'],{stdio:'ignore'}).status===0; }catch(e){ return false; } });
+    if(!py){ console.log('⛔ القصّ بلا ماك يحتاج: pip install rembg "onnxruntime-gpu[cuda,cudnn]" pymatting (كرت إنفيديا) — أو onnxruntime للمعالج (~20 ث/فريم). PYTHON=<مسار بايثون> لو منصّبة ببيئة ثانية.'); process.exit(20); }
+    console.log('فريمات القصّ:',f1-f0+1,'— بيريف نت ('+py+')…');
+    const r=cp.spawnSync(py,['-u',SC+'44_matte.py',W,String(f0),String(f1)],{stdio:'inherit',env:Object.assign({},process.env,{PYTHONIOENCODING:'utf-8',PYTHONUTF8:'1'})});
+    if(r.status!==0){ console.log('❌ القصّ ما كمل (رمز '+r.status+')'); process.exit(4); }
+    const prevW=fs.existsSync(W+'behind.json')?JSON.parse(fs.readFileSync(W+'behind.json','utf8')):{lines:[],ranges:[],faces:{}};
+    prevW.persons=(prevW.persons||[]).filter(c=>!(c[0]===a&&c[1]===b)).concat([[a,b]]);
+    rebuildRanges(prevW);
+    fs.writeFileSync(W+'behind.json',JSON.stringify(prevW,null,1));
+    console.log('✅ قصّ المتحدث (MV.person) جاهز من',a,'إلى',b,'ثانية.');
+    process.exit(0);
+  }
   const BIN2=W+'bt/personmask';
   if(!fs.existsSync(BIN2)){
     try{ cp.execSync('swiftc -O -o '+JSON.stringify(BIN2)+' '+JSON.stringify(SC+'personmask.swift'),{stdio:'pipe'}); }
