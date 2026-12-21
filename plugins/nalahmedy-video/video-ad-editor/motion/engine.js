@@ -699,6 +699,8 @@ function vignette(X, amt) {
 }
 function safeOverlay(X) {                               // reels safe zone (1080x1920 design px)
   X.save(); baseT(X);
+  const sf = S.proj.mne && S.proj.mne.safe;   // NALAHMEDY Motion Engine: منطقة آمنة حسب المنصة والمقاس
+  if (sf) { const W = S.W, H = S.H; X.fillStyle = 'rgba(255,0,60,.28)'; X.fillRect(0, 0, W, H * sf.top); X.fillRect(0, H * (1 - sf.bottom), W, H * sf.bottom); X.fillRect(0, H * sf.top, W * sf.left, H * (1 - sf.top - sf.bottom)); X.fillRect(W * (1 - sf.right), H * sf.top, W * sf.right, H * (1 - sf.top - sf.bottom)); return; }
   X.fillStyle = 'rgba(255,0,60,.28)'; X.fillRect(0, 0, 1080, 150); X.fillRect(0, 1620, 1080, 300); X.fillRect(950, 1100, 130, 520);
   X.fillStyle = 'rgba(255,190,0,.22)'; X.fillRect(0, 1500, 1080, 120);
   X.strokeStyle = 'rgba(255,0,60,.9)'; X.lineWidth = 3; X.setLineDash([14, 10]); X.strokeRect(0, 150, 1080, 1470); X.strokeRect(950, 1100, 130, 650);
@@ -839,9 +841,10 @@ function compositeScenes(t, target, bg) {
 }
 function renderCore(t) {
   OX.setTransform(1, 0, 0, 1, 0, 0); resetCtxState(OX);
-  OX.fillStyle = S.P.bg; OX.fillRect(0, 0, OUT.width, OUT.height);
+  if (S.proj.transparent) OX.clearRect(0, 0, OUT.width, OUT.height);   // NALAHMEDY Motion Engine: خلفية شفافة (ProRes 4444 / PNG / WebM alpha)
+  else { OX.fillStyle = S.P.bg; OX.fillRect(0, 0, OUT.width, OUT.height); }
   const sg = S.stage;
-  if (!sg) return compositeScenes(t, { X: OX, c: OUT }, true);
+  if (!sg) return compositeScenes(t, { X: OX, c: OUT }, !S.proj.transparent);
   if (sg.under) drawStage(sg.under, t, OX);
   const win = stageWin(t), C = layer(3);
   compositeScenes(t, C, false);
@@ -873,8 +876,8 @@ function renderFrame(t) {
   } else renderCore(t);
   OX.setTransform(1, 0, 0, 1, 0, 0); resetCtxState(OX);
   const post = S.proj.post || {};
-  if (post.vignette) vignette(OX, post.vignette);
-  if (post.grain) grain(OX, t, post.grain);
+  if (post.vignette && !S.proj.transparent) vignette(OX, post.vignette);
+  if (post.grain && !S.proj.transparent) grain(OX, t, post.grain);
   if (SAFE) safeOverlay(OX);
   M.lastT = t;
 }

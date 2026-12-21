@@ -12,6 +12,8 @@ description: فيلم موشن قرافيكس ثلاثي الأبعاد بلا �
 **المحرّك مشترك** مع سكل الريل. كل `scripts/` و`references/` و`motion/` من هني:
 `${CLAUDE_SKILL_DIR}/../video-ad-editor`
 
+> 🎛️ **NALAHMEDY Motion Engine 1.0:** لما يطلب «موشن جرافيك» أو «حوّل السكربت لموشن» أو عنصر شفاف للمونتاج، استخدم `${CLAUDE_SKILL_DIR}/../motion-engine/SKILL.md` (المخرج الذكي يختار الأسلوب لكل مشهد). وداخل مشاهدك اليدوية تقدر تستورد `/motion/mne/proc.js` (مكتبة الحركات) و`/motion/mne/styles.js` (الأساليب العشرة).
+
 ## الخطوات
 
 1. **البداية:** اقرأ `references/start.md` ونفّذه (الأدوات، الذوق، الهوية).

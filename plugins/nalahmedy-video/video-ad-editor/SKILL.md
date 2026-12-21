@@ -3,6 +3,9 @@ name: video-ad-editor
 description: يمنتج فيديو كلام للكاميرا إلى ريل أو إعلان 9:16 — يشيل السكتات، كابشن عربي بتوقيت الكلمة، وموشن قرافيكس بألوانه. Use when user says "منتج هذا المقطع"، "سو من هذا الفيديو إعلان"، "شيّل السكتات"، "حوّل الفيديو لريل"، "ركّب كابشن عربي"، "اقص الصمت"، or sends a talking-head video. If the user names CapCut (كاب كت، كبكات) use capcut-video; if DaVinci use davinci-video. Not for carousels or video covers.
 ---
 
+> 🎛️ **NALAHMEDY Motion Engine 1.0:** لما يطلب «موشن جرافيك» أو «حوّل السكربت لموشن» أو عنصر شفاف للمونتاج، استخدم `${CLAUDE_SKILL_DIR}/../motion-engine/SKILL.md` (المخرج الذكي يختار الأسلوب لكل مشهد). وداخل مشاهدك اليدوية تقدر تستورد `/motion/mne/proc.js` (مكتبة الحركات) و`/motion/mne/styles.js` (الأساليب العشرة).
+
+
 # ريل من فيديو كلام — بلا برنامج مونتاج
 
 > ⚙️ **توزيع الموديلات (إلزامي):** قبل أي مونتاج طبّق `${CLAUDE_SKILL_DIR}/../references/model-routing.md` — Haiku للروتيني، Sonnet للتنفيذ، Opus للثقيل فقط وبموافقة. ممنوع حصر الشغل على Opus.

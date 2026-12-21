@@ -6,7 +6,8 @@
   python build_long.py stills <timeline> t1 t2 ...          يصدّر صوراً للمراجعة build\\stills
 """
 import json, os, sys, subprocess, re, difflib
-R = r"C:\Users\TechTroniX\fable52_long"; B = R + r"\build"; SH = B + r"\shots"; AS = B + r"\assets"
+R = os.environ.get("NV_PROJECT") or os.path.expanduser(r"~\nv_long");   # مجلد مشروعك: عدّله أو عيّن NV_PROJECT
+B = R + r"\build"; SH = B + r"\shots"; AS = B + r"\assets"
 FPS = 30; TW, TH = 3840, 2160; TOTAL = 462.64; PROJECT = "Fable 5.2 Long"
 def F(t): return int(round(t * FPS))
 CREAM = [0.953, 0.929, 0.886]; ORANGE = [0.851, 0.467, 0.341]; WHITE = [1, 1, 1]; GRAY = [0.55, 0.55, 0.55]
@@ -201,7 +202,7 @@ def make_assets():
     rr("pill.png", 760, 200, (217, 119, 87, 255), 100); rr("button.png", 820, 240, (217, 119, 87, 255), 120)
     rr("bar_a.png", 1021, 150, (243, 237, 226, 255), 40); rr("bar_b.png", 1306, 150, (217, 119, 87, 255), 40); rr("bar_c.png", 2200, 150, (110, 104, 96, 255), 40)
 def make_sfx():
-    S = r"C:\Users\TechTroniX\fable52_work\sfx"; os.makedirs(B + r"\sfx", exist_ok=True)
+    S = os.environ.get("NV_SFX") or R + r"\sfx_src"; os.makedirs(B + r"\sfx", exist_ok=True)
     for n, vol in [("pop", 0.35), ("whoosh", 0.45), ("whoosh_tiny", 0.45), ("click", 0.55), ("tick", 0.4), ("chime", 0.32), ("hit", 0.45)]:
         ff(["-i", S + "\\%s.wav" % n, "-af", "volume=%s" % vol, "-ar", "48000", B + r"\sfx\%s.wav" % n])
 def cut(src, kind, ss, speed, n, out, crop=None, size=(TW, TH)):

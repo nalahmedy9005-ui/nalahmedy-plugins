@@ -5,7 +5,7 @@ import nvidia.cublas, nvidia.cudnn
 for p in (nvidia.cublas.__path__[0], nvidia.cudnn.__path__[0]):
     b = os.path.join(p, "bin"); os.add_dll_directory(b); os.environ["PATH"] = b + os.pathsep + os.environ["PATH"]
 from faster_whisper import WhisperModel
-V = r"C:\Users\TechTroniX\fable52_long\voice"
+V = os.path.join(os.environ.get("NV_PROJECT") or os.path.expanduser(r"~\nv_long"), "voice")   # مجلد مشروعك
 m = WhisperModel("large-v3", device="cuda", compute_type="float16")
 heard = []
 for f in sorted(glob.glob(V + r"\seg??.mp3")):

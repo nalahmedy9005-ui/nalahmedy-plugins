@@ -2,8 +2,11 @@
 // كروم بملف مستخدم مؤقت (بدون بيانات شخصية) + تحكم CDP + تسجيل ddagrab لكل لقطة.
 import { spawn, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
-const R = 'C:/Users/TechTroniX/fable52_long';
-const UI = 'C:\\Users\\TechTroniX\\fable52_long\\scripts\\ui.ps1';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const R = (process.env.NV_PROJECT || path.join(os.homedir(), 'nv_long')).replace(/\\/g, '/');   // مجلد مشروعك
+const UI = path.join(path.dirname(fileURLToPath(import.meta.url)), 'ui.ps1');
 const PROFILE = process.argv[2];
 const PORT = 9333;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

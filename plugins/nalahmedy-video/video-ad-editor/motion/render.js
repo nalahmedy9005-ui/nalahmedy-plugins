@@ -19,12 +19,14 @@ let puppeteer; try { puppeteer = require('puppeteer-core'); } catch (e) { puppet
 
 const argv = process.argv.slice(2);
 const flag = (n, d) => { const i = argv.indexOf('--' + n); if (i < 0) return d; const v = argv[i + 1]; return v === undefined || v.startsWith('--') ? true : v; };
-const pos = argv.filter((a, i) => !a.startsWith('--') && !(i > 0 && argv[i - 1].startsWith('--') && !['--safe', '--no-encode', '--fresh', '--no-blur'].includes(argv[i - 1])));
+const pos = argv.filter((a, i) => !a.startsWith('--') && !(i > 0 && argv[i - 1].startsWith('--') && !['--safe', '--no-encode', '--fresh', '--no-blur', '--png'].includes(argv[i - 1])));
 const [projArg, mode = 'preview', ...rest] = pos;
 if (!projArg) { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 9).join('\n')); process.exit(1); }
 const PROJ = path.resolve(projArg);
 if (!fs.existsSync(path.join(PROJ, 'project.json'))) { console.error('❌ ما لقيت project.json في ' + PROJ); process.exit(2); }
 const SCALE = parseFloat(flag('scale', '1')), SAFE = !!flag('safe', false), WORKERS = parseInt(flag('workers', mode === 'all' || mode === 'range' ? '2' : '1'));
+const PNG = !!flag('png', false) || !!proj_transparent();   // NALAHMEDY Motion Engine: فريمات PNG بقناة شفافية
+function proj_transparent() { try { return !!JSON.parse(fs.readFileSync(path.join(path.resolve(projArg), 'project.json'), 'utf8')).transparent; } catch (e) { return false; } }
 const Q = parseFloat(flag('q', '0.95')), CRF = String(flag('crf', '16')), NOENC = !!flag('no-encode', false), FRESH = !!flag('fresh', false);
 const proj = JSON.parse(fs.readFileSync(path.join(PROJ, 'project.json'), 'utf8'));
 
@@ -110,18 +112,18 @@ function encode(frameDir, fps, out, startNumber = 0, count = null) {
     if (mode === 'range') { a = parseFloat(rest[0]); b = parseFloat(rest[1]); if (!(b > a)) throw new Error('range needs <a> <b> with b > a'); }
     else if (mode !== 'all') throw new Error('unknown mode ' + mode);
     const total = Math.round(info.duration * fps), f0 = Math.max(0, Math.round(a * fps)), f1 = Math.min(total, Math.round(b * fps));   // [f0, f1)
-    const frameDir = path.join(R, SCALE === 1 ? 'frames' : `frames_s${SCALE}`);
+    const frameDir = path.join(R, (SCALE === 1 ? 'frames' : `frames_s${SCALE}`) + (PNG ? '_png' : '')), EXT = PNG ? 'png' : 'jpg';
     if (FRESH && fs.existsSync(frameDir)) fs.rmSync(frameDir, { recursive: true });   // scenes changed → old frames are stale
     fs.mkdirSync(frameDir, { recursive: true });
-    const todo = []; for (let f = f0; f < f1; f++) { const p = path.join(frameDir, `f_${String(f).padStart(6, '0')}.jpg`); if (!(fs.existsSync(p) && fs.statSync(p).size > 1000)) todo.push(f); }
+    const todo = []; for (let f = f0; f < f1; f++) { const p = path.join(frameDir, `f_${String(f).padStart(6, '0')}.${EXT}`); if (!(fs.existsSync(p) && fs.statSync(p).size > 1000)) todo.push(f); }
     console.log(`  frames ${f0}..${f1 - 1} → ${todo.length} to render (${f1 - f0 - todo.length} resumed) · workers ${WORKERS}`);
     const pages = [page]; for (let i = 1; i < Math.min(WORKERS, todo.length); i++) pages.push(await openPage(browser, port, false));
     let done = 0, renderMs = 0; const T0 = Date.now(); let next = 0;
     await Promise.all(pages.map(async pg => {
       while (next < todo.length) {
         const f = todo[next++], t = f / fps, s = Date.now();
-        const d = await pg.evaluate((t, q) => { const a = performance.now(); const u = MOTION.frameJPEG(t, q); return [u, performance.now() - a]; }, t, Q);
-        const p = path.join(frameDir, `f_${String(f).padStart(6, '0')}.jpg`); fs.writeFileSync(p + '.tmp', b64(d[0])); fs.renameSync(p + '.tmp', p);
+        const d = await pg.evaluate((t, q, png) => { const a = performance.now(); const u = png ? MOTION.framePNG(t) : MOTION.frameJPEG(t, q); return [u, performance.now() - a]; }, t, Q, PNG);
+        const p = path.join(frameDir, `f_${String(f).padStart(6, '0')}.${EXT}`); fs.writeFileSync(p + '.tmp', b64(d[0])); fs.renameSync(p + '.tmp', p);
         renderMs += d[1]; done++;
         if (done % 30 === 0 || done === todo.length) {
           const wall = (Date.now() - T0) / done;
@@ -130,7 +132,7 @@ function encode(frameDir, fps, out, startNumber = 0, count = null) {
       }
     }));
     if (todo.length) { const wall = (Date.now() - T0) / todo.length; console.log(`\n⏱  in-page render+jpeg ${(renderMs / todo.length).toFixed(1)} ms/frame · wall ${wall.toFixed(1)} ms/frame (${WORKERS} workers) · ${(1000 / wall).toFixed(1)} fps`); }
-    if (NOENC) return;
+    if (NOENC || PNG) { if (PNG) console.log('🧊 PNG + alpha → ' + frameDir + '  (التصدير: python motion-engine/mne.py export)'); return; }
     const out = mode === 'all' ? path.join(R, SCALE === 1 ? 'video.mp4' : `video_s${SCALE}.mp4`) : path.join(R, `range-${a}-${b}${SCALE === 1 ? '' : '_s' + SCALE}.mp4`);
     console.log('🎞  encoding → ' + path.relative(PROJ, out));
     encode(frameDir, fps, out, f0, f1 - f0);
