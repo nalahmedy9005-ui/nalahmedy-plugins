@@ -48,6 +48,7 @@ exec(open(W+"davinci_build.py").read(), {"resolve": resolve, "project": project,
 
 ### فخاخ مقاسة (ستوديو 21.1.2 ويندوز، 10 نوفمبر)
 - `InsertFusionTitleIntoTimeline` ينزل دائماً على V1 عند رأس التشغيل، وقفل المسار ما يحوّله. الحل: حط الرأس بعد نهاية الفيديو، أدرج، ثم `item.SetPosition({"trackIndex": n, "startFrame": f})` ينقله لمساره ووقته.
+- **21.2.1 وأحدث:** `SetRightOffset` ما يشتغل على Text+، والبديل `item.SetEnd(إطار)` يقصّر ويطوّل فوق 5 ث بلا تقسيم. السطر التالي يخص 21.1.2 فقط.
 - العنوان مدته 5 ث وما يطول (`SetRightOffset` بالسالب يرجّع False) ← أي نص يبقى أكثر من 5 ث قطعتين ورا بعض. يقصر بـ`SetRightOffset(300 - d)`.
 - قطعتين بنفس المسار ونفس الوقت: الثانية تقص الأولى بصمت ← الأداة تختار أول مسار فاضي، وترجّع `NO FREE TRACK` لو المسارات ما كفت (زد مساراً).
 - الصورة الثابتة تنزل 5 ث مهما كان `endFrame` ← اضبطها بعد الإدراج: `SetRightOffset(GetRightOffset() - (d - dur))` (تطول وتقصر).
