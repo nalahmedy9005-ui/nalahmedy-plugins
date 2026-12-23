@@ -1,9 +1,11 @@
-/* NALAHMEDY Motion Engine 1.0 — مولّدات الأساليب
+/* NALAHMEDY Motion Engine 1.1 — مولّدات الأساليب
    كل أسلوب دالة تاخذ محتوى المشهد (p) وترجع تعريف مشهد للمحرّك (setup/draw).
    مو قوالب ثابتة: التخطيط يعيد توزيع نفسه حسب المقاس (9:16 / 3:4 / 1:1 / 16:9)، والحركة تنبني
    من مكتبة proc.js حسب المحتوى والتوقيت ومستوى الجودة (p.q: fast|pro|cinematic).
    مسجّلة كـ  import { make } from '/motion/mne/styles.js';  MOTION.scene(make('collage', {...}))      */
 import * as PM from './proc.js';
+import { whiteboard } from './board.js';
+import { editorial, story } from './voiced.js';
 const { clamp, lerp, prog, kf, EASE, LIB } = PM;
 
 /* ── تخطيط مشترك يراعي المقاس والمنطقة الآمنة ── */
@@ -24,12 +26,14 @@ function paintBg(ctx, X, L, { glowAt, tone } = {}) {
   g.addColorStop(0, PM.withAlpha(P.acc, .16)); g.addColorStop(.5, PM.withAlpha(P.acc, .04)); g.addColorStop(1, 'rgba(0,0,0,0)');
   X.fillStyle = g; X.fillRect(0, 0, W, H);
 }
+/* توقيت الكلام الحقيقي: لو المشهد معه p.vt (ثانية كل كلمة من بداية المشهد) فالعنوان المطابق لنصه يطلع كلمة كلمة مع الصوت */
+let VT = null;
 /* عنوان عربي: كلمة كلمة تطلع من خط مخفي (بدون تقطيع الحروف — الاتصال سليم) */
 function headline(ctx, X, str, x, y, { size, color, at = 0, lt, family = 'display', weight = 900, maxWidth, emph = [], align = 'center', exit = null, stagger = .07 } = {}) {
   const L = ctx.text.layout(X, str, { family, weight, size, maxWidth, lineHeight: 1.25 });
-  const n = L.words.length;
+  const n = L.words.length, vt = VT && VT.text === str && VT.t.length === n ? VT.t : null;
   return ctx.text.drawLayout(X, L, x, y, { align, color, perWord: (i, w) => {
-    const a = at + PM.stagger(i, n, { budget: Math.min(.5, stagger * n) });
+    const a = vt ? vt[i] : at + PM.stagger(i, n, { budget: Math.min(.5, stagger * n) });
     const k = EASE.expoOut(prog(lt, a, a + .55));
     if (k <= 0) return { skip: true };
     const out = exit != null ? EASE.in(prog(lt, exit + i * .03, exit + .3 + i * .03)) : 0;
@@ -143,11 +147,11 @@ function three3d(p) {
     const core = this.core = new THREE.Mesh(new THREE.TorusKnotGeometry(.78, .25, 220, 32), metal); core.castShadow = true; add(core);
     const shell = this.shell = new THREE.Mesh(new ctx.RoundedBoxGeometry(2.3, 2.3, 2.3, 8, .4), glass); add(shell);
     // أيقونات تقنية تدور حوله
-    this.icons = ['AI', '3D', 'FX', '60'].map((s, i) => {
+    this.icons = (p.icons || ['AI', '3D', 'FX', '60']).map((s, i) => {
       const g = new THREE.Group(), b = new THREE.Mesh(new ctx.RoundedBoxGeometry(.9, .9, .22, 4, .16), new THREE.MeshPhysicalMaterial({ color: i % 2 ? '#2A2A2A' : L.P.acc, metalness: .3, roughness: .35, clearcoat: 1 }));
       b.castShadow = true; g.add(b); const tp = ctx.textPlane(s, { family: 'num', weight: 900, size: 120, height: .42, color: i % 2 ? L.P.acc : '#141414' }); tp.position.z = .12; g.add(tp); add(g); return g;
     });
-    if (p.title) { const tt = this.logo = ctx.extrudedText(p.title, { family: /[a-z]/i.test(p.title) ? 'num' : 'display', weight: 900, size: 220, height: L.por ? .9 : .95, depth: .3, color: L.P.ink, sideColor: L.P.acc }); tt.position.set(0, L.por ? -2.55 : -1.95, 1.2); st.add(tt); }
+    if (p.title) { const tt = this.logo = ctx.extrudedText(p.title, { family: /[a-z]/i.test(p.title) ? 'num' : 'display', weight: 900, size: 220, height: p.titleH || (L.por ? .9 : .95), depth: .3, color: L.P.ink, sideColor: L.P.acc }); tt.position.set(0, p.titleY ?? (L.por ? -2.55 : -1.95), 1.2); st.add(tt); }
   }, draw(t, lt, ctx) {
     const X = ctx.X, L = this.L, dur = L.dur; paintBg(ctx, X, L);
     const intro = EASE.expoOut(prog(lt, 0, 1.4)), s = PM.springAt(lt, .1, 'soft');
@@ -204,7 +208,7 @@ function kinetic(p) {
         return { clipUp: out > 0 ? 'out' : (k < 1 ? 'in' : null), dy: (1 - k) * size - out * size, rot: (1 - k) * -.08 };
       } });
       // خط إبراز تحت الكلمة المهمة
-      if (ln.underline) { const k = prog(lt, at + .5, at + .9); if (k > 0) { X.fillStyle = P.acc; const w = Ly.width * EASE.expoOut(k); X.fillRect(W / 2 + Ly.width / 2 - w, y + size * .25, w, 10 * u); } }
+      if (ln.underline) { const ua = at + Math.max(.5, beat ? beat[beat.length - 1] + .2 : 0), k = prog(lt, ua, ua + .4); if (k > 0) { X.fillStyle = P.acc; const w = Ly.width * EASE.expoOut(k); X.fillRect(W / 2 + Ly.width / 2 - w, y + size * .25, w, 10 * u); } }
     });
   } };
 }
@@ -353,7 +357,7 @@ function parallax(p) {
       if (fog) { const g = X2.createLinearGradient(0, H * (base - amp), 0, H * (base + .1)); g.addColorStop(0, 'rgba(241,236,225,0)'); g.addColorStop(1, PM.withAlpha('#F1ECE1', fog)); X2.fillStyle = g; X2.fillRect(-W, H * (base - amp), W * 3, H * .5); } } });
     const img = p.layers && p.layers.map(n => ctx.img(n));
     const layers = img && img.every(Boolean) ? img.map((im, i) => ({ z: (img.length - 1 - i) * 1.4, draw: X2 => { const s = Math.max(W / im.width, H / im.height) * 1.12; X2.drawImage(im, W / 2 - im.width * s / 2, H / 2 - im.height * s / 2, im.width * s, im.height * s); } })) : [
-      { z: 8, draw: X2 => { const g = X2.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1A1F2E'); g.addColorStop(.55, '#B5573A'); g.addColorStop(.75, '#E8A283'); X2.fillStyle = g; X2.fillRect(-W, -H, W * 3, H * 3); } },
+      { z: 8, draw: X2 => { const g = X2.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1A1F2E'); g.addColorStop(.55, P.clay || '#B5573A'); g.addColorStop(.75, P.hi || '#E8A283'); X2.fillStyle = g; X2.fillRect(-W, -H, W * 3, H * 3); } },
       { z: 6, draw: X2 => { const sy = H * (.5 + .05 * Math.sin(lt * .2)); PM.glow(X2, W * .62, sy, 420 * u, '#FFD7B8', .8); X2.fillStyle = '#FFE8D2'; X2.beginPath(); X2.arc(W * .62, sy, 90 * u, 0, 7); X2.fill(); } },
       ridge(1, .58, .16, '#6B3A33', 4, .25), ridge(2, .66, .14, '#43272A', 2.4, .2), ridge(3, .76, .12, '#24171A', 1.2, .12),
       { z: 0, draw: X2 => { X2.fillStyle = '#0D0A0B'; X2.beginPath(); X2.moveTo(-W * .2, H * 1.2); for (let x = -W * .2; x <= W * 1.2; x += 10) X2.lineTo(x, H * .88 - Math.abs(PM.noise(x / (60 * u), 21)) * H * .08 - (x < W * .25 ? (W * .25 - x) * .6 : 0)); X2.lineTo(W * 1.2, H * 1.2); X2.fill(); } },
@@ -376,8 +380,8 @@ function cinematic(p) {
     X.save(); X.translate(W / 2, H / 2); X.scale(push, push); X.translate(-W / 2, -H / 2);
     // ضباب طبقات fbm
     for (let i = 0; i < (L.q === 'fast' ? 5 : 12); i++) { const r = PM.rng(i + 40), x = (r() * W * 1.4 - W * .2 + lt * (20 + r() * 40) * u) % (W * 1.4) - W * .2, y = H * (.35 + r() * .45);
-      const g = X.createRadialGradient(x, y, 0, x, y, (300 + r() * 400) * u); g.addColorStop(0, `rgba(217,119,87,${.05 + r() * .05})`); g.addColorStop(1, 'rgba(0,0,0,0)'); X.fillStyle = g; X.fillRect(0, 0, W, H); }
-    PM.particles(X, lt, { kind: 'embers', n: L.q === 'fast' ? 25 : 70, W, H, color: '#FFB48A', seed: 9 });
+      const g = X.createRadialGradient(x, y, 0, x, y, (300 + r() * 400) * u); g.addColorStop(0, PM.withAlpha(P.acc, .05 + r() * .05)); g.addColorStop(1, 'rgba(0,0,0,0)'); X.fillStyle = g; X.fillRect(0, 0, W, H); }
+    PM.particles(X, lt, { kind: 'embers', n: L.q === 'fast' ? 25 : 70, W, H, color: P.hi || '#FFB48A', seed: 9 });
     // العنوان: يظهر من الضوء مع لمعة
     const tk = EASE.cinematic(prog(lt, .5, 2.2)), TF = trackFit(X, p.title || '', 900, S.w / 1.08, (L.por ? 120 : 150) * u, .015), size = TF.size;   // 1.08 = أقصى زوم للكاميرا
     X.save(); X.font = `900 ${size}px Inter`; X.textAlign = 'center'; X.direction = 'ltr';
@@ -457,14 +461,15 @@ function endcard(p) {
     const rk = EASE.expoOut(prog(lt, 0, .8));
     X.save(); X.strokeStyle = PM.withAlpha(P.acc, .35); X.lineWidth = 3 * u; X.beginPath(); X.arc(W / 2, H * .42 + 40 * u, Math.min(L.S.w * .48, 360 * u) * rk, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * rk); X.stroke(); X.restore();
     PM.particles(X, lt, { kind: 'bokeh', n: 16, W, H, color: P.acc, seed: 12 });
-    headline(ctx, X, p.name || 'نايف الأحمدي', W / 2, H * .42, { size: (L.por ? 120 : 110) * u, color: P.ink, at: .2, lt, maxWidth: S.w });
+    headline(ctx, X, p.name || '', W / 2, H * .42, { size: (L.por ? 120 : 110) * u, color: P.ink, at: .2, lt, maxWidth: S.w });
     headline(ctx, X, p.line || 'تابعني للمزيد من الشروحات', W / 2, H * .42 + 110 * u, { size: 52 * u, color: P.acc, at: .6, lt, family: 'body', weight: 700, maxWidth: S.w });
     const bk = PM.springAt(lt, 1, 'bouncy'), press = 1 - .08 * Math.sin(clamp(prog(lt, 1.8, 2.05)) * Math.PI), done = lt > 1.95;
     if (bk > 0) { X.save(); X.translate(W / 2, H * .62); X.scale(bk * press, bk * press); PM.softShadow(X, 30, 10, .5); PM.rrect(X, -190 * u, -48 * u, 380 * u, 96 * u, 48 * u); X.fillStyle = done ? '#2A2A2A' : P.acc; X.fill(); PM.noShadow(X); X.restore();
       ctx.text(X, done ? '✓ متابَع' : '+ متابعة', W / 2, H * .62 + 16 * u * bk, { family: 'body', weight: 700, size: 44 * u * bk, color: '#FFFFFF' }); }
-    ctx.text(X, p.handle || '@nalahmedy', W / 2, H * .62 + 120 * u, { family: 'num', weight: 600, size: 36 * u, color: P.ink, dir: 'ltr', alpha: clamp((lt - 1.2) * 2) });
+    ctx.text(X, p.handle || '', W / 2, H * .62 + 120 * u, { family: 'num', weight: 600, size: 36 * u, color: P.ink, dir: 'ltr', alpha: clamp((lt - 1.2) * 2) });
   } };
 }
 
-export const STYLES = { collage, three3d, kinetic, ui, infographic, product, parallax, cinematic, explainer, hybrid, endcard };
-export function make(style, p) { const f = STYLES[style]; if (!f) throw new Error('أسلوب غير معروف: ' + style); return f(p); }
+export const STYLES = { collage, three3d, kinetic, ui, infographic, product, parallax, cinematic, explainer, hybrid, endcard, whiteboard, editorial, story };
+export function make(style, p) { const f = STYLES[style]; if (!f) throw new Error('أسلوب غير معروف: ' + style); const sc = f(p); if (!p.vt) return sc;
+  const d = sc.draw; sc.draw = function (...a) { VT = { t: p.vt, text: p.vtText }; try { return d.apply(this, a); } finally { VT = null; } }; return sc; }

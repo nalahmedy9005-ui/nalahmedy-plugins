@@ -700,7 +700,7 @@ function vignette(X, amt) {
 function safeOverlay(X) {                               // reels safe zone (1080x1920 design px)
   X.save(); baseT(X);
   const sf = S.proj.mne && S.proj.mne.safe;   // NALAHMEDY Motion Engine: منطقة آمنة حسب المنصة والمقاس
-  if (sf) { const W = S.W, H = S.H; X.fillStyle = 'rgba(255,0,60,.28)'; X.fillRect(0, 0, W, H * sf.top); X.fillRect(0, H * (1 - sf.bottom), W, H * sf.bottom); X.fillRect(0, H * sf.top, W * sf.left, H * (1 - sf.top - sf.bottom)); X.fillRect(W * (1 - sf.right), H * sf.top, W * sf.right, H * (1 - sf.top - sf.bottom)); return; }
+  if (sf) { const W = S.W, H = S.H; X.fillStyle = 'rgba(255,0,60,.28)'; X.fillRect(0, 0, W, H * sf.top); X.fillRect(0, H * (1 - sf.bottom), W, H * sf.bottom); X.fillRect(0, H * sf.top, W * sf.left, H * (1 - sf.top - sf.bottom)); X.fillRect(W * (1 - sf.right), H * sf.top, W * sf.right, H * (1 - sf.top - sf.bottom)); X.restore(); return; }
   X.fillStyle = 'rgba(255,0,60,.28)'; X.fillRect(0, 0, 1080, 150); X.fillRect(0, 1620, 1080, 300); X.fillRect(950, 1100, 130, 520);
   X.fillStyle = 'rgba(255,190,0,.22)'; X.fillRect(0, 1500, 1080, 120);
   X.strokeStyle = 'rgba(255,0,60,.9)'; X.lineWidth = 3; X.setLineDash([14, 10]); X.strokeRect(0, 150, 1080, 1470); X.strokeRect(950, 1100, 130, 650);

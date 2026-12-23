@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""NALAHMEDY Motion Engine 1.0 — AI-Powered Motion Graphics (محرك الموشن جرافيك الذكي)
+"""NALAHMEDY Motion Engine 1.1 — AI-Powered Motion Graphics (محرك الموشن جرافيك الذكي)
 
 الأوامر:
   python mne.py probe                              اكتشاف الجهاز (معالج، كرت، ذاكرة، ترميز مُختبر فعلياً)
@@ -8,17 +8,24 @@
   python mne.py export <مجلد> --formats mp4,prores,png,webm,sfx,timing
   python mne.py qa <مجلد|فيديو> [--fix]            فاحص الجودة
   python mne.py make brief.json -o <مجلد> [...]    الكل مرة وحدة: direct → render → audio → export → qa
+  python mne.py voice صوت.wav -o <مجلد> --project <مشروع> [--direction auto|سبورة|…] [--script نص.txt] [--aspect 16:9] [--plan-only]
+                                                   فيديو كامل من تعليق صوتي فقط (بلا مقدّم): تفريغ محلي ← مشاهد متزامنة ← رندر ← صوت ← فحص
+  python mne.py finish <مجلد>                      بعد تعديل المشاهد بيدك: رندر ← صوت ← تصدير ← فحص ← تسجيل بالسجل
+  python mne.py directions [list|pick|history|add]  الاتجاهات الـ12 وسجل آخر 10 فيديوهات لكل مشروع
   python mne.py motions [list|add <اسم> <ملف.js>]  مكتبة الحركات المحفوظة
 كل الرسائل بالعربي. لا يستخدم أي خدمة مدفوعة أو اتصال خارجي.
 """
 import argparse, json, os, re, shutil, subprocess, sys, time, platform, math, glob, csv
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import directions as DIR
+import voiceover as VO
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PLUGIN = os.path.dirname(HERE)
 HW = os.path.join(os.path.expanduser('~'), '.nalahmedy-video', 'hw.json')   # مواصفات جهاز المستخدم: تنحفظ خارج البلغن وما تنشحن معه
 os.makedirs(os.path.dirname(HW), exist_ok=True)
 MOTION = os.path.join(PLUGIN, 'video-ad-editor', 'motion')
-VERSION = '1.0.0'
+VERSION = '1.1.0'
 sys.stdout.reconfigure(encoding='utf-8', errors='replace') if hasattr(sys.stdout, 'reconfigure') else None
 
 def say(*a): print(*a, flush=True)
@@ -195,9 +202,11 @@ def direct(brief, out):
     hw = jload(HW) or {}
     aspect = brief.get('aspect', '9:16'); W, H = ASPECTS.get(aspect, ASPECTS['9:16'])
     platform_ = brief.get('platform', 'reels' if H > W else 'youtube')
-    brand_key = brief.get('brand', 'neutral'); brand = BRANDS.get(brand_key) if isinstance(brand_key, str) else {**BRANDS['neutral'], **brand_key}
+    brand_key = DIR.brand_for(brief.get('project'), brief.get('brand')); brand = BRANDS.get(brand_key) if isinstance(brand_key, str) else {**BRANDS['neutral'], **brand_key}
     brand = brand or BRANDS['neutral']
     os.makedirs(os.path.join(out, 'scenes'), exist_ok=True)
+    voiced = bool(brief.get('voice') or brief.get('direction')) and not brief.get('scenes')
+    if voiced: return finish_project(brief, out, *voiced_plan(brief, out, hw, H > W * 1.15, brand), hw, aspect, W, H, platform_, brand_key, brand)
     # المشاهد: إما مكتوبة من المستخدم (scenes) أو تُستخرج من السكربت سطر سطر
     if brief.get('scenes'): raw = brief['scenes']
     else:
@@ -223,9 +232,53 @@ def direct(brief, out):
         params = params_for(style, text, sc); params['q'] = quality; params['id'] = sc.get('id') or f's{i + 1}'
         plan.append({'id': params['id'], 'style': style, 'text': text, 'start': round(t, 3), 'end': round(t + dur, 3), 'dur': dur, 'energy': energy, 'transition': tr, 'why': why, 'params': params})
         t += dur
+    return finish_project(brief, out, plan, t, quality, qwhy, None, hw, aspect, W, H, platform_, brand_key, brand)
+
+def voiced_plan(brief, out, hw, por, brand):
+    """تعليق صوتي (أو نص) ← اتجاه غير مكرر ← مشاهد على توقيت الكلمات."""
+    voice = brief.get('voice'); script = brief.get('script', ''); os.makedirs(os.path.join(out, 'vo'), exist_ok=True)
+    if voice:
+        if not os.path.exists(voice): raise SystemExit(f'❌ ملف الصوت غير موجود: {voice}')
+        lead = float(brief.get('lead', .5)); wav, total = VO.prepare_audio(voice, out, lead)
+        if brief.get('words'):
+            words = VO.load_words(jload(brief['words']) or [])
+            for w in words: w['s'] = round(w['s'] + lead, 3); w['e'] = round(w['e'] + lead, 3)
+        else: say('📝 تفريغ محلي بتوقيت الكلمات (بلا إنترنت ولا رصيد)…'); words = VO.transcribe(wav, os.path.join(out, 'vo', 'transcript.json'), brief.get('model', 'large-v3'))
+        if not words: raise SystemExit('❌ ما طلع كلام من الملف. تأكد إن فيه صوت واضح')
+        words = VO.snap(words, VO.silences(wav))
+        if script: words = VO.align_script(script, words)
+        jsave(os.path.join(out, 'vo', 'words.json'), {'source': 'own' if brief.get('voice_source', 'own') == 'own' else 'tts', 'words': words})
+    else:
+        words = VO.synth_words(script)
+        if not words: raise SystemExit('❌ الموجز يحتاج voice أو script')
+        total = words[-1]['e'] + 1.8
+        for n in ('vo_full.wav', 'words.json'):                                  # مشروع انبنى قبل بصوت ثم صار بلا صوت
+            if os.path.exists(os.path.join(out, 'vo', n)): os.replace(os.path.join(out, 'vo', n), os.path.join(out, 'vo', n + '.old'))
+    video = brief.get('video') or brief.get('title') or os.path.basename(os.path.abspath(out)); text = ' '.join(w['w'] for w in words)
+    d, v, why = DIR.pick(brief.get('project'), text, {k: brief.get(k) for k in ('ui', 'product', 'shots')}, brief.get('direction', 'auto'), video)
+    need = DIR.DIRECTIONS[d].get('needs')
+    if need and not brief.get(need):
+        msg = {'shots': 'لقطات شاشة حقيقية (shots)', 'product': 'بيانات المنتج (product)', 'ui': 'وصف الواجهة (ui)'}[need]
+        if need == 'ui': say('⚠ ما عطيتني ' + msg + '، فالواجهة توضيحية مو حقيقية')
+        else: raise SystemExit(f"❌ اتجاه «{DIR.DIRECTIONS[d]['ar']}» يحتاج {msg} في الموجز. ما نخترع محتوى بدالها.")
+    v = brief.get('variant') or v; D = DIR.DIRECTIONS[d]; say(f"🧭 الاتجاه: {D['ar']} ({d}) · النسخة: {v}\n   السبب: {why}\n   {D['composition']} | {D['motion']} | {D['rhythm_ar']}")
+    quality, qwhy = auto_quality(brief, hw, total); scenes, cues, vo, caps, met = VO.plan(words, total, {**brief, '_por': por}, d, v, brand.get('name', ''))
+    shots = []
+    for i, f in enumerate(brief.get('shots') or []):
+        if not os.path.exists(f): raise SystemExit(f'❌ لقطة الشاشة غير موجودة: {f}')
+        ext = os.path.splitext(f)[1]; os.makedirs(os.path.join(out, 'assets'), exist_ok=True); dst = os.path.join(out, 'assets', f'shot{i + 1}{ext}'); shutil.copy(f, dst); brief.setdefault('assets', {})[f'shot{i + 1}'] = os.path.abspath(dst); shots.append(f'shot{i + 1}')
+    plan = []
+    for i, sc in enumerate(scenes):
+        prm = {**sc['params'], 'id': sc['id'], 'q': quality}
+        if d == 'screen-demonstration' and shots: prm['shot'] = shots[i % len(shots)]
+        if d in ('ui-animation', 'product-animation') and isinstance(brief.get('ui' if d == 'ui-animation' else 'product'), dict): prm = {**brief['ui' if d == 'ui-animation' else 'product'], **prm}
+        plan.append({**{k: sc[k] for k in ('id', 'style', 'text', 'start', 'end', 'transition')}, 'dur': round(sc['end'] - sc['start'], 3), 'energy': 'mid', 'why': [D['ar']], 'params': prm})
+    return plan, total, quality, qwhy, {'direction': d, 'variant': v, 'why': why, 'video': video, 'project': brief.get('project'), 'cues': cues, 'vo': vo, 'caps': caps, 'metrics': met, 'has_voice': bool(voice)}
+
+def finish_project(brief, out, plan, t, quality, qwhy, vd, hw, aspect, W, H, platform_, brand_key, brand):
     if brief.get('endcard', True) and brand.get('name'):
         plan.append({'id': 'end', 'style': 'endcard', 'text': '', 'start': round(t, 3), 'end': round(t + 3.2, 3), 'dur': 3.2, 'energy': 'mid', 'transition': {'type': 'iris', 'dur': .5},
-                     'why': ['بطاقة المتابعة الختامية (هوية + اسم + دعوة للمتابعة)'], 'params': {'id': 'end', 'name': brand['name'], 'handle': brand.get('handle', ''), 'line': brief.get('follow_line', 'تابعني للمزيد من الشروحات')}})
+                     'why': ['بطاقة المتابعة الختامية (هوية + اسم + دعوة للمتابعة)'], 'params': {'id': 'end', 'name': brand['name'], 'handle': brand.get('handle', ''), 'line': brief.get('follow_line', 'تابعني للمزيد من الشروحات' if brand_key == 'naif' else brand.get('line', 'تابعنا للمزيد'))}})
         t += 3.2
     total = round(t, 3)
     # الخطوط: KOMission للعناوين لو متوفر بجهاز المستخدم (ما ينشحن مع البلقن)
@@ -240,27 +293,36 @@ def direct(brief, out):
     images = {}
     for k, v in (brief.get('assets') or {}).items():
         src = v if os.path.isabs(v) else os.path.join(os.getcwd(), v)
-        if os.path.exists(src): os.makedirs(os.path.join(out, 'assets'), exist_ok=True); shutil.copy(src, os.path.join(out, 'assets', os.path.basename(src))); images[k] = 'assets/' + os.path.basename(src)
+        if os.path.exists(src):
+            os.makedirs(os.path.join(out, 'assets'), exist_ok=True); dst = os.path.join(out, 'assets', os.path.basename(src))
+            if os.path.abspath(src) != os.path.abspath(dst): shutil.copy(src, dst)
+            images[k] = 'assets/' + os.path.basename(src)
         else: say(f'⚠ ملف مفقود: {v}')
     mb = {'fast': None, 'pro': {'samples': 6, 'shutter': .5, 'transitions': True}, 'cinematic': {'samples': 10, 'shutter': .6, 'transitions': True}}[quality]
     project = {'name': brief.get('title', 'NALAHMEDY Motion'), 'fps': int(brief.get('fps', 60 if quality != 'fast' else 30)), 'width': W, 'height': H, 'bpm': int(brief.get('bpm', 110)),
                'palette': brand['palette'], 'fonts': fonts, 'extraFonts': extra, 'images': images,
                'post': {'grain': brand.get('grain', .03) if quality != 'fast' else 0, 'vignette': .22 if quality == 'cinematic' else .12},
-               'transparent': bool(brief.get('transparent')), 'music': {'key': 'D', 'scale': 'minor', 'progression': [0, 5, 3, 4], 'level': -16 if brief.get('music', True) else -60, 'duck': -6},
+               'transparent': bool(brief.get('transparent')), 'music': {'key': 'D', 'scale': 'minor', 'progression': [0, 5, 3, 4], 'level': -16 if brief.get('music', not vd) else -60, 'duck': -6},
                'mne': {'version': VERSION, 'quality': quality, 'aspect': aspect, 'platform': platform_, 'safe': SAFE.get(platform_, SAFE['none']), 'brand': brand_key if isinstance(brand_key, str) else 'custom'},
                'scenes': [{'id': s['id'], 'file': f"scenes/{s['id']}.js", **({'transition': s['transition']} if s['transition'] else {})} for s in plan]}
     if mb: project['motionBlur'] = mb
+    if vd:
+        project['mne'].update({k: vd[k] for k in ('direction', 'variant', 'video', 'project')}); project['mne']['metrics'] = vd['metrics']; project['name'] = brief.get('title') or vd['video']
+        if vd['caps']:
+            open(os.path.join(out, 'scenes', '_captions.js'), 'w', encoding='utf-8').write("// كابشن الجمل اللي ما انكتبت على الشاشة (معرفات أسطر vo في timeline.json)\nimport { captionStage } from '/motion/mne/voiced.js';\nMOTION.stage(captionStage(" + json.dumps(vd['caps']) + "));\n"); project['stage'] = 'scenes/_captions.js'
     jsave(os.path.join(out, 'project.json'), project)
     for s in plan:
         open(os.path.join(out, 'scenes', s['id'] + '.js'), 'w', encoding='utf-8').write(
             f"// {s['style']} — مولّد من NALAHMEDY Motion Engine (عدّل المحتوى من params)\nimport {{ make }} from '/motion/mne/styles.js';\nMOTION.scene(make('{s['style']}', {json.dumps(s['params'], ensure_ascii=False)}));\n")
     secs = [{'name': 'intro', 'start': 0, 'end': plan[0]['end']}] + ([{'name': 'drop', 'start': plan[0]['end'], 'end': plan[-1]['start']}] if len(plan) > 2 else []) + [{'name': 'outro', 'start': plan[-1]['start'], 'end': total}]
-    tl = {'duration': total, 'bpm': project['bpm'], 'beatsPerBar': 4, 'beatOffset': 0, 'sections': secs, 'vo': [],
+    tl = {'duration': total, 'bpm': project['bpm'], 'beatsPerBar': 4, 'beatOffset': 0, 'sections': secs, 'vo': vd['vo'] if vd else [],
           'scenes': [{'id': s['id'], 'file': f"scenes/{s['id']}.js", 'start': s['start'], 'end': s['end'], 'lines': [], 'transition': s['transition']} for s in plan]}
     jsave(os.path.join(out, 'timeline.json'), tl)
     # مؤثرات صوتية متزامنة مع أحداث الحركة + ووش دخول/خروج مختلفين بالانتقالات
     cues = []
-    for i, s in enumerate(plan):
+    if vd: cues = list(vd['cues']) + [{'type': ty, 'at': round(s['start'] + off, 3), 'gain': .4} for s in plan if s['style'] == 'endcard' for ty, off in STYLE_CUES['endcard']]
+    else:
+      for i, s in enumerate(plan):
         for typ, off in STYLE_CUES.get(s['style'], []): cues.append({'type': typ, 'at': round(s['start'] + off, 3), 'gain': .55})
         if s['transition']: cues.append({'type': 'whoosh' if i % 2 else 'reverse-whoosh', 'at': s['start'], 'gain': .6})
     jsave(os.path.join(out, 'sfx.json'), sorted(cues, key=lambda c: c['at']))
@@ -290,7 +352,8 @@ def render(proj, quality=None, k4=False, preview=False, workers=None):
     hw = hwinfo(); w = workers or (4 if hw.get('tier') == 'high' else 2)
     args = ['node', os.path.join(MOTION, 'render.js'), os.path.abspath(proj)]
     if preview:
-        args += ['preview', '0.6', '1.6', '2.8', '4.2', '6.0', '--safe']
+        dur = (jload(os.path.join(proj, 'timeline.json')) or {}).get('duration', 6.6)
+        args += ['preview'] + ([f'{dur * (k + .6) / 10:.2f}' for k in range(10)] if pj.get('mne', {}).get('direction') else ['0.6', '1.6', '2.8', '4.2', '6.0']) + ['--safe']
     else:
         args += ['all', '--fresh', '--workers', str(w)]
         if k4: args += ['--scale', '2']
@@ -448,6 +511,8 @@ def qa(target, fix=False):
             r = run(['ffmpeg', '-v', 'info', '-i', v, '-af', 'ebur128=peak=true', '-f', 'null', '-'])
             I = re.findall(r'I:\s+(-?[\d.]+) LUFS', r.stderr); TP = re.findall(r'Peak:\s+(-?[\d.]+) dBFS', r.stderr)
             chk(f'[{name}] مستوى الصوت', bool(I) and -20 <= float(I[-1]) <= -12, f'{I[-1] if I else "?"} LUFS · قمة {TP[-1] if TP else "?"} dBTP')
+    if proj and os.path.exists(os.path.join(proj, 'vo', 'words.json')): voice_checks(proj, pj, next((v for v in vids if v.endswith('.mp4')), None), chk)
+    elif proj and (pj.get('mne', {}).get('metrics') or {}).get('hold_min') is not None: board_checks(pj, chk)
     # تقرير + محاولة إصلاح تلقائي للمشاكل الآلية
     if proj:
         jsave(os.path.join(proj, 'qa_report.json'), rep)
@@ -456,6 +521,21 @@ def qa(target, fix=False):
             export(proj, ['mp4']); return qa(target, fix=False)
     say('✅ الفحص نجح' if rep['ok'] else '❌ فيه مشاكل — شوف qa_report.json')
     return rep
+
+def board_checks(pj, chk):
+    m = pj['mne'].get('metrics') or {}
+    if not m: return
+    chk('كل جملة تبقى مكتملة على السبورة قبل المسح (1.6 ث على الأقل)', m['hold_min'] >= VO.HOLD - .05, f"أقل بقاء {m['hold_min']:.2f} ث")
+    chk('القلم يكتب الكلمة لحظة نطقها', m['pen_late_max'] <= .6 and m['pen_late_avg'] <= .15, f"متوسط التأخير {m['pen_late_avg'] * 1000:.0f} مللي · أقصاه {m['pen_late_max'] * 1000:.0f} مللي", warn=m['pen_late_max'] <= 1)
+def voice_checks(proj, pj, mp4, chk):
+    """الصوت: نفرّغ الملف المصدَّر نفسه ونقارنه بالخطة. مرة طلع فيديو بلا كلام والصورة سليمة."""
+    if pj.get('mne', {}).get('direction') == 'live-whiteboard': board_checks(pj, chk)
+    if not mp4: chk('الملف المصدَّر موجود لفحص الصوت', False); return
+    planned = VO.load_words(jload(os.path.join(proj, 'vo', 'words.json')))
+    try: heard = VO.transcribe(mp4, os.path.join(proj, 'renders', 'export_transcript.json'), os.environ.get('NV_QA_MODEL', 'medium'))
+    except SystemExit as e: chk('تفريغ الملف المصدَّر', False, str(e)[:200]); return
+    c = VO.compare(planned, heard); chk('الكلام كله موجود في الملف النهائي (تفريغ المصدَّر)', c['match'] >= .75, f"تطابق {c['match'] * 100:.0f}%")
+    chk('الصوت متزامن مع الصورة', c['offset'] is not None and abs(c['offset']) <= .12, f"فرق {c['offset'] * 1000:.0f} مللي" if c['offset'] is not None else 'ما انقاس')
 
 def longest_run(bs):
     m = c = 0
@@ -491,11 +571,24 @@ def motions(args):
         L['motions'] = [m for m in L['motions'] if m['name'] != name] + [{'name': name, 'file': f'library/{name}.js', 'desc': ' '.join(args[3:]), 'added': time.strftime('%Y-%m-%d')}]
         jsave(lib, L); say(f'⭐ انحفظت الحركة «{name}» بالمكتبة')
 
+def finish(out, a):
+    pj = jload(os.path.join(out, 'project.json')); transparent = pj.get('transparent')
+    render(out, a.quality, a.k4, False, a.workers)
+    if not transparent and not a.no_audio: audio(out)
+    fm = a.formats.split(',') + (['prores', 'webm', 'png', 'layers'] if transparent else [])
+    export(out, [f for f in fm if not (transparent and f == 'mp4')]); rep = qa(out, fix=True); m = pj.get('mne', {})
+    if rep['ok'] and m.get('direction') and m.get('project'):
+        DIR.record(m['project'], m['video'], m['direction'], m.get('variant'), aspect=m.get('aspect')); say(f"🗂 انسجّل «{m['video']}» بسجل «{m['project']}»: {DIR.DIRECTIONS[m['direction']]['ar']} / {m.get('variant')}")
+    return 0 if rep['ok'] else 1
+
 # ═══════════════════ CLI ═══════════════════
 def main():
-    ap = argparse.ArgumentParser(description='NALAHMEDY Motion Engine 1.0'); ap.add_argument('cmd'); ap.add_argument('target', nargs='?'); ap.add_argument('rest', nargs='*')
+    ap = argparse.ArgumentParser(description='NALAHMEDY Motion Engine 1.1'); ap.add_argument('cmd'); ap.add_argument('target', nargs='?'); ap.add_argument('rest', nargs='*')
     ap.add_argument('-o', '--out'); ap.add_argument('--quality'); ap.add_argument('--4k', dest='k4', action='store_true'); ap.add_argument('--preview', action='store_true')
     ap.add_argument('--formats', default='mp4,sfx,timing,source'); ap.add_argument('--fix', action='store_true'); ap.add_argument('--no-audio', action='store_true'); ap.add_argument('--workers', type=int)
+    ap.add_argument('--project'); ap.add_argument('--video'); ap.add_argument('--direction', default='auto'); ap.add_argument('--variant'); ap.add_argument('--script'); ap.add_argument('--words'); ap.add_argument('--brand'); ap.add_argument('--aspect', default='9:16'); ap.add_argument('--platform')
+    ap.add_argument('--captions', choices=['auto', 'all', 'off'], default='auto'); ap.add_argument('--music', action='store_true'); ap.add_argument('--voice-source', choices=['own', 'tts'], default='own'); ap.add_argument('--model', default='large-v3'); ap.add_argument('--plan-only', action='store_true'); ap.add_argument('--no-endcard', action='store_true')
+    if len(sys.argv) > 1 and sys.argv[1] == 'directions': return DIR.main(sys.argv[2:])
     a = ap.parse_args()
     if a.cmd == 'probe': probe()
     elif a.cmd == 'direct': direct(jload(a.target), a.out or os.path.splitext(a.target)[0] + '_motion')
@@ -503,15 +596,19 @@ def main():
     elif a.cmd == 'export': export(a.target, a.formats.split(','))
     elif a.cmd == 'qa': qa(a.target, a.fix)
     elif a.cmd == 'motions': motions([a.target] + a.rest if a.target else [])
-    elif a.cmd == 'make':
-        b = jload(a.target); out = a.out or os.path.splitext(a.target)[0] + '_motion'
+    elif a.cmd == 'audio': say(audio(a.target) or '❌')
+    elif a.cmd == 'finish': return finish(a.target, a)
+    elif a.cmd in ('make', 'voice'):
+        if a.cmd == 'voice':
+            b = {k: v for k, v in dict(voice=a.target, project=a.project, video=a.video, direction=a.direction, variant=a.variant, words=a.words, brand=a.brand, aspect=a.aspect, platform=a.platform, captions=a.captions, music=a.music, voice_source=a.voice_source, model=a.model, quality=a.quality, endcard=not a.no_endcard).items() if v is not None}
+            if a.script: b['script'] = open(a.script, encoding='utf-8').read()
+        else: b = jload(a.target)
+        if not b: raise SystemExit(f'❌ ما قدرت أقرأ الموجز: {a.target}')
+        out = a.out or os.path.splitext(a.target)[0] + '_motion'
         if not os.path.exists(HW): probe()
-        direct(b, out); st = render(out, a.quality, a.k4, False, a.workers)
-        transparent = b.get('transparent')
-        if not transparent and not a.no_audio: audio(out)
-        fm = a.formats.split(',') + (['prores', 'webm', 'png', 'layers'] if transparent else [])
-        export(out, [f for f in fm if not (transparent and f == 'mp4')] if transparent else fm)
-        qa(out, fix=True)
+        direct(b, out)
+        if a.plan_only: say(f'📋 الخطة جاهزة: عدّل {out}/scenes ثم شغّل: mne.py finish "{out}"'); return 0
+        return finish(out, a)
     else: say(__doc__)
 
-if __name__ == '__main__': main()
+if __name__ == '__main__': sys.exit(main())
