@@ -141,7 +141,7 @@ def is_q(b): return bool(re.search(r'[؟?]$', b[-1]['w'])) or norm(b[0]['w']) in
 def weight(w):
     n = norm(w); return 6 if re.search(r'\d', n) else 5 if re.search(r'[a-z]', n) else 0 if n in STOP else 1 if n in OPEN or n in ORD else 2 + min(3, len(n) * .35)
 CUT = {norm(x) for x in 'في من على إلى عن مع بدون بلا غير إلا و'.split()}
-def phrase(b, maxw=5):
+def phrase(b, maxw=5, lead=False):
     """أهم مقطع متصل من الجملة (نفس كلامه بالترتيب) بلا أدوات معلقة بالأطراف. القصيرة والسؤال ينكتبون كاملين."""
     if len(b) <= maxw + 1 or (is_q(b) and len(b) <= maxw + 3): return list(b)
     end = lambda i: i == len(b) or bool(re.search(r'[،,؛:.؟?!]$', b[i - 1]['w'])) or b[i]['s'] - b[i - 1]['e'] > .24
@@ -152,7 +152,7 @@ def phrase(b, maxw=5):
         if z < len(b) and norm(b[z]['w']) in CUT: s -= 2.5
         if a and norm(b[a - 1]['w']) in {'لا', 'ما', 'بدون', 'بلا', 'غير', 'مو'}: s -= 6          # ما نقطع النفي: المعنى ينقلب
         return s - sum(1.5 for i in range(a + 1, z) if end(i))
-    a, z = max(((a, z) for a in range(len(b)) for z in range(a + 2, min(len(b), a + maxw) + 1)), key=lambda r: score(*r)); return b[a:z]
+    a, z = max(((a, z) for a in range(1 if lead else len(b)) for z in range(a + 2, min(len(b), a + maxw) + 1)), key=lambda r: score(*r)); return b[a:z]
 def emph(ws):
     k = max(range(len(ws)), key=lambda i: (weight(ws[i]['w']), i)); return k if weight(ws[k]['w']) > 2.5 else None
 ORD = {norm(a): n for n, l in ((1, 'أول أولا أولاً الأول الأولى أولى'), (2, 'ثاني ثانيا ثانياً الثاني الثانية'), (3, 'ثالث ثالثا ثالثاً الثالث الثالثة'), (4, 'رابع رابعا رابعاً الرابع الرابعة'), (5, 'خامس خامسا الخامس الخامسة')) for a in l.split()}
@@ -172,7 +172,7 @@ def board_sections(B, por, total):
             if is_q(B[j]) or start(j) - start(i) > 13 or (o == 1) or (op and not o and len(sec) >= 2 and has(B[j], 'النتيجة', 'أخيرا', 'لكن', 'والحين', 'كذا')): break
             sec.append(j); j += 1
         nums = [k for k in sec if ordinal(B[k]) is not None]; shown = nums if len(nums) >= 2 else list(sec)
-        def hold(end): nx = start(end) if end < len(B) else total; ph = phrase(B[shown[-1]], 5 if len(shown) > 1 else 7); return nx - ERASE - .02 - (ph[-1]['s'] + .4)
+        def hold(end): nx = start(end) if end < len(B) else total; ph = phrase(B[shown[-1]], 5 if len(shown) > 1 else 7, not S and len(shown) == 1); return nx - ERASE - .02 - (ph[-1]['s'] + .4)
         need = HOLD_Q if q and not S else HOLD
         while hold(j) < need:
             if j < len(B) and start(j) - start(i) < (22 if len(nums) >= 2 else 15): j += 1                     # نكمّل على نفس السبورة والجملة التالية كابشن
@@ -194,7 +194,7 @@ def board_scene(sec, B, a, b, idx, last, theme, first, used):
     erase = None if last else b - ERASE; stop = (erase if erase is not None else b) ; t = a + (.5 if first else .02)
     div = None
     for n, k in enumerate(shown):
-        ws = phrase(B[k], 5 if len(shown) > 1 else 7)
+        ws = phrase(B[k], 5 if len(shown) > 1 else 7, first and not n)      # أول جملة بالفيديو تبدأ من أول كلمة: ما نفتح بسبورة فاضية
         if ords[n] and len(ws) > 2 and any(v in ORD for v in variants(ws[0]['w'])) and steps: ws = ws[1:]
         nxt = B[shown[n + 1]][0]['s'] - .08 if n + 1 < len(shown) else stop - .9
         it = {}
@@ -242,7 +242,7 @@ def scene_params(style, ws, full, a, n, variant, label, used, brand, por=True):
         return {'lines': out}
     if style == 'cinematic': return {**p, 'arabic': txt, 'emph': [W[e]['w']] if e is not None else []}
     if style == 'parallax': return {**p, 'title': txt}
-    if style == 'three3d': T = re.sub(r'[؟!?.]', '', W[e]['w'] if e is not None else txt); return {**p, 'title': T, 'titleH': round(min(1.5, 11 / max(1, len(T))), 2), 'titleY': -2.1 if por else -1.8, 'scale3d': 1 if por else .8, 'offset3d': [0, .55 if por else .3, 0], 'sub': txt, 'icons': [w['w'][:6] for w in W if re.fullmatch(r'[A-Za-z0-9.%+]{1,6}', w['w'])][:4]}
+    if style == 'three3d': T = re.sub(r'[؟!?.]', '', W[e]['w'] if e is not None else txt); return {**p, 'title': T, 'titleH': round(min(1.5, 11 / max(1, len(T))), 2), 'titleY': -1.75 if por else -1.8, 'scale3d': 1 if por else .8, 'offset3d': [0, .55 if por else .3, 0], 'sub': txt, 'icons': [w['w'][:6] for w in W if re.fullmatch(r'[A-Za-z0-9.%+]{1,6}', w['w'])][:4]}
     if style == 'collage': return {**p, 'headline': txt, 'masthead': brand or label or 'الفكرة', 'note': W[e]['w'] if e is not None else '', 'caption': '', 'emph': [W[e]['w']] if e is not None else []}
     if style == 'ui': return {'feature': txt}
     return p
@@ -264,7 +264,7 @@ def plan(words, total, brief, direction, variant, brand_name=''):
         for k, b in enumerate(B):                            # نضم الجمل القصيرة عشان المشهد يتنفس
             if G and (B[k][0]['s'] - B[G[-1][0]][0]['s']) < mind: G[-1].append(k)
             else: G.append([k])
-        if len(G) > 1 and total - B[G[-1][0]][0]['s'] < mind: G[-2] += G.pop()
+        if len(G) > 1 and total - B[G[-1][0]][0]['s'] < mind: last = G.pop(); G[-1] += last
         wb = 0
         for i, g in enumerate(G):
             st = styles[(i + (1 if variant == 'board-3d' else 0)) % len(styles)]; a = 0 if i == 0 else B[g[0]][0]['s'] - .14; b = total if i == len(G) - 1 else B[G[i + 1][0]][0]['s'] - .14; ws = [w for k in g for w in B[k]]
@@ -284,6 +284,19 @@ def plan(words, total, brief, direction, variant, brand_name=''):
     for i, s in enumerate(scenes): s.update(id=f's{i + 1}', start=round(s['start'], 3), end=round(s['end'], 3), text=' '.join(w['w'] for k in s['beats'] for w in B[k]))
     return scenes, sorted([{'type': t, 'at': round(max(0, at), 3), 'gain': g, **({'dur': round(d, 3)} if d else {})} for t, at, g, d in cues], key=lambda c: c['at']), vo, caps, met
 
+def av_offset(vo_wav, mp4, maxlag=1.5):
+    """إزاحة الصوت بالملف المصدَّر عن ملف التعليق اللي انبنت عليه المشاهد (ث) + قوة التطابق. قياس مباشر للموجة، ما يعتمد على تقدير وِسبر."""
+    import numpy as np
+    def env(p):
+        r = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-vn', '-ac', '1', '-ar', '8000', '-af', 'highpass=f=150,lowpass=f=3000', '-f', 's16le', '-'], capture_output=True)
+        x = np.frombuffer(r.stdout, np.int16).astype(np.float64); n = len(x) // 40; e = np.log1p(np.sqrt((x[:n * 40].reshape(n, 40) ** 2).mean(1))); return e
+    a, b = env(vo_wav), env(mp4); n = min(len(a), len(b)); L = int(maxlag / .005)
+    if n < 4 * L // 3: L = n // 3
+    best = (-2, 0)
+    for k in range(-L, L + 1):
+        x, y = (a[:n - k], b[k:n]) if k >= 0 else (a[-k:n], b[:n + k]); c = float(np.corrcoef(x, y)[0, 1])
+        if c > best[0]: best = (c, k)
+    return round(best[1] * .005, 3), round(best[0], 3)
 def compare(planned, heard):
     """تزامن الملف المصدَّر: نسبة الكلام الموجود وفرق توقيته عن الخطة."""
     A, B = [norm(w['w']) for w in planned], [norm(w['w']) for w in heard]; off = []

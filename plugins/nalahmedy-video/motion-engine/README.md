@@ -105,3 +105,18 @@ frames → MP4 (H.264) أو PNG بشفافية
 أي مشهد قديم فيه عنوان يقبل `vt` (ثانية كل كلمة) و`vtText` (نفس العنوان) فيطلع مع الصوت كلمة كلمة. بدونهما السلوك مثل قبل بالضبط.
 
 اختبار سريع: `python test_voice.py`
+
+## التشغيل على لينكس أو السحابة
+الكود يدعم لينكس (الرسم بالمعالج عبر SwiftShader)، لكنه **ما انختبر عليه بعد**: شغّل تجربة قصيرة أول مرة.
+```bash
+git clone --depth 1 https://github.com/nalahmedy9005-ui/nalahmedy-plugins && cd nalahmedy-plugins/plugins/nalahmedy-video
+(cd engine && npm install --no-audit --no-fund)          # puppeteer-core فقط، ويحتاج Chrome أو Chromium وffmpeg
+pip install numpy scipy faster-whisper
+export CHROME=/مسار/كروم                                  # لو ما انكتشف لحاله
+export NV_LEDGER=/مجلد/دائم/style-ledger.json             # السجل لازم ينحفظ بين التشغيلات، وإلا يتكرر الأسلوب
+python motion-engine/test_voice.py
+python motion-engine/mne.py voice صوت.wav --words كلمات.json -o out --project naif-shorts --video <اسم> --quality fast
+```
+- `--words`: توقيت جاهز `[{"w":"كلمة","s":0.1,"e":0.4}]` بالثواني من بداية ملف الصوت، ويغني عن تحميل نموذج التفريغ.
+- `NV_QA_MODEL=small|medium|none`: نموذج فحص الصوت النهائي. `none` يتخطاه بتحذير.
+- خط KOMission ما ينشحن مع البلقن: مرّره بـ`NV_FONT`، وإلا يستخدم المحرك خطه العربي الاحتياطي.

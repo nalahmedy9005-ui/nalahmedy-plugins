@@ -41,11 +41,11 @@ def find_chrome():
     if os.environ.get('CHROME') and os.path.exists(os.environ['CHROME']): return os.environ['CHROME']
     c = [r'C:\Program Files\Google\Chrome\Application\chrome.exe', r'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe',
          os.path.expanduser(r'~\AppData\Local\Google\Chrome\Application\chrome.exe'), r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe',
-         '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser']
-    return next((p for p in c if os.path.exists(p)), None)
+         '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/opt/pw-browsers/chromium']
+    return next((p for p in c if os.path.exists(p)), None) or next((w for w in map(shutil.which, ('google-chrome-stable', 'google-chrome', 'chromium', 'chrome')) if w), None)
 
 def find_node_modules():
-    for p in [os.path.join(PLUGIN, 'node_modules'), os.path.join(PLUGIN, 'engine', 'node_modules'), os.path.join(PLUGIN, 'video-ad-editor', 'node_modules'),
+    for p in [*[x for x in os.environ.get('NODE_PATH', '').split(os.pathsep) if x], os.path.join(PLUGIN, 'node_modules'), os.path.join(PLUGIN, 'engine', 'node_modules'), os.path.join(PLUGIN, 'video-ad-editor', 'node_modules'),
               os.path.expanduser('~/nalahmedy-video/engine/node_modules'), os.path.expanduser('~/.video-ad-editor/node_modules')]:
         if os.path.isdir(os.path.join(p, 'puppeteer-core')): return p
     return None
@@ -531,11 +531,14 @@ def voice_checks(proj, pj, mp4, chk):
     """الصوت: نفرّغ الملف المصدَّر نفسه ونقارنه بالخطة. مرة طلع فيديو بلا كلام والصورة سليمة."""
     if pj.get('mne', {}).get('direction') == 'live-whiteboard': board_checks(pj, chk)
     if not mp4: chk('الملف المصدَّر موجود لفحص الصوت', False); return
+    def sync(): off, r = VO.av_offset(os.path.join(proj, 'vo', 'vo_full.wav'), mp4); chk('الصوت متزامن مع الصورة (مطابقة الموجة)', abs(off) <= .04 and r > .5, f'فرق {off * 1000:.0f} مللي · تطابق الموجة {r:.2f}')
+    if os.environ.get('NV_QA_MODEL', '').lower() == 'none': sync()
+    if os.environ.get('NV_QA_MODEL', '').lower() == 'none': chk('الصوت في الملف النهائي ما انفحص بالتفريغ (NV_QA_MODEL=none): اسمعه بنفسك', False, warn=True); return
     planned = VO.load_words(jload(os.path.join(proj, 'vo', 'words.json')))
     try: heard = VO.transcribe(mp4, os.path.join(proj, 'renders', 'export_transcript.json'), os.environ.get('NV_QA_MODEL', 'medium'))
-    except SystemExit as e: chk('تفريغ الملف المصدَّر', False, str(e)[:200]); return
+    except SystemExit as e: sync(); chk('تفريغ الملف المصدَّر', False, str(e)[:200]); return
     c = VO.compare(planned, heard); chk('الكلام كله موجود في الملف النهائي (تفريغ المصدَّر)', c['match'] >= .75, f"تطابق {c['match'] * 100:.0f}%")
-    chk('الصوت متزامن مع الصورة', c['offset'] is not None and abs(c['offset']) <= .12, f"فرق {c['offset'] * 1000:.0f} مللي" if c['offset'] is not None else 'ما انقاس')
+    sync()
 
 def longest_run(bs):
     m = c = 0

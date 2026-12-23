@@ -46,6 +46,15 @@ class Voice(unittest.TestCase):
             for v in d['variants']:
                 sc, cues, *_ = V.plan(self.w, self.total, {'_por': True}, k, v); self.assertEqual(sc[0]['start'], 0); self.assertAlmostEqual(sc[-1]['end'], self.total, 2); json.dumps(sc)
                 self.assertTrue(all(c['at'] >= 0 for c in cues))
+    def test_every_beat_once_any_length(self):
+        L = TXT.split('\n')
+        for n in range(1, len(L) + 1):
+            w = V.synth_words('\n'.join(L[-n:])); T = w[-1]['e'] + .3; nb = {k: len(V.plan(w, T, {'_por': True}, k, 'x')[2]) for k in D.DIRECTIONS}
+            for k in D.DIRECTIONS:
+                sc = V.plan(w, T, {'_por': True}, k, D.DIRECTIONS[k]['variants'][0])[0]
+                self.assertEqual([i for s in sc for i in s['beats']], list(range(nb[k])), k); self.assertTrue(all(s['end'] > s['start'] for s in sc)); self.assertTrue(all(abs(a['end'] - b['start']) < .01 for a, b in zip(sc, sc[1:])))
+    def test_first_word_opens_board(self):
+        w = V.synth_words('السبورة الحية، القلم يكتب ويرسم مع كل كلمة تقولها.'); p = V.plan(w, w[-1]['e'] + 1.8, {'_por': True}, 'live-whiteboard', 'white')[0][0]['params']; self.assertEqual(p['items'][0]['words'][0]['w'], 'السبورة')
     def test_align_script(self):
         heard = [dict(x) for x in self.w]; heard[4]['w'] = 'مونتج'; out = V.align_script(TXT, heard); self.assertEqual(len(out), len(self.w)); self.assertTrue(all(b['s'] > a['s'] for a, b in zip(out, out[1:])))
         self.assertRaises(SystemExit, V.align_script, 'نص مختلف تماما عن الصوت المسجل هنا', heard)
