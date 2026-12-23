@@ -5,6 +5,8 @@ description: يمنتج ريل مراجعة منتج 9:16 — تعليق صوت�
 
 # ريل مراجعة منتج
 
+> 🧭 **قبل أي فيديو جديد:** شغّل `python "${CLAUDE_SKILL_DIR}/../motion-engine/directions.py" pick <المشروع> --text "..."` وامش على الاتجاه المقترح (غير مكرر بآخر 10 فيديوهات للمشروع)، وبعد اعتماد الفيديو سجّله بـ`add <المشروع> <الفيديو> <الاتجاه>`. هوية نايف لمشاريعه بس، وتغيير الألوان وحده مو اتجاه جديد.
+
 المحرّك مشترك. كل المسارات من: `${CLAUDE_SKILL_DIR}/../video-ad-editor`
 
 اقرأ أول: `references/start.md` ثم `references/pro-editor.md` ثم `references/review-video.md`.

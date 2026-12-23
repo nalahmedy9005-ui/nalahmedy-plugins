@@ -1,4 +1,4 @@
-# NALAHMEDY Motion Engine 1.0 — AI-Powered Motion Graphics
+# NALAHMEDY Motion Engine 1.1 — AI-Powered Motion Graphics
 
 محرك موشن جرافيك ذكي داخل بلقن `nalahmedy-video`. يشتغل محلياً على ويندوز وماك، بدون أي اشتراك أو خدمة مدفوعة.
 
@@ -91,3 +91,32 @@ frames → MP4 (H.264) أو PNG بشفافية
 - فصل طبقات صورة حقيقية تلقائياً (rembg + depth) للبارالاكس — موجود بالبلقن جزئياً (`scripts/depth.js`، `_cutout.py`).
 - Blender اختياري للمشاهد الثقيلة، وتصدير FCPXML/EDL بالعلامات.
 - تحليل المشاعر عبر Claude نفسه بدل القواعد عند الطلب.
+
+## جديد 1.1: الصوت يقود المشهد
+| ملف | دوره |
+|---|---|
+| `voiceover.py` | صوت ← كلمات بتوقيتها (وِسبر محلي + تصحيح الحدود من السكتات الفعلية) ← فقرات ← مشاهد ومؤثرات |
+| `directions.py` | الاتجاهات الـ12، سجل آخر 10 فيديوهات لكل مشروع، وفصل الهويات |
+| `mne/board.js` | السبورة الحية: 5 أسطح (أبيض، سباش، ورق، زجاج، كرافت) و5 تخطيطات (كلمة وحدة، صفوف، خطوات، مقارنة، تسلسل) |
+| `mne/hand.js` | يكتب أي خط بمسار قلم حقيقي (هيكل الحرف ← ضربات)، والعربي ككلمة كاملة ما تنقطع |
+| `mne/icons.js` | رسمات خطية يرسمها القلم |
+| `mne/voiced.js` | أسلوب تحريري، قصة مصورة بكاميرا وحدة، والكابشن |
+
+أي مشهد قديم فيه عنوان يقبل `vt` (ثانية كل كلمة) و`vtText` (نفس العنوان) فيطلع مع الصوت كلمة كلمة. بدونهما السلوك مثل قبل بالضبط.
+
+اختبار سريع: `python test_voice.py`
+
+## التشغيل على لينكس أو السحابة
+الكود يدعم لينكس (الرسم بالمعالج عبر SwiftShader)، لكنه **ما انختبر عليه بعد**: شغّل تجربة قصيرة أول مرة.
+```bash
+git clone --depth 1 https://github.com/nalahmedy9005-ui/nalahmedy-plugins && cd nalahmedy-plugins/plugins/nalahmedy-video
+(cd engine && npm install --no-audit --no-fund)          # puppeteer-core فقط، ويحتاج Chrome أو Chromium وffmpeg
+pip install numpy scipy faster-whisper
+export CHROME=/مسار/كروم                                  # لو ما انكتشف لحاله
+export NV_LEDGER=/مجلد/دائم/style-ledger.json             # السجل لازم ينحفظ بين التشغيلات، وإلا يتكرر الأسلوب
+python motion-engine/test_voice.py
+python motion-engine/mne.py voice صوت.wav --words كلمات.json -o out --project naif-shorts --video <اسم> --quality fast
+```
+- `--words`: توقيت جاهز `[{"w":"كلمة","s":0.1,"e":0.4}]` بالثواني من بداية ملف الصوت، ويغني عن تحميل نموذج التفريغ.
+- `NV_QA_MODEL=small|medium|none`: نموذج فحص الصوت النهائي. `none` يتخطاه بتحذير.
+- خط KOMission ما ينشحن مع البلقن: مرّره بـ`NV_FONT`، وإلا يستخدم المحرك خطه العربي الاحتياطي.
