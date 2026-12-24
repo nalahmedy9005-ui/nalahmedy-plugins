@@ -6,7 +6,7 @@ const NV = require('./nv_env.js');
 const pup = NV.puppeteer();
 const [, , SF, OUT, WI, WC] = process.argv;
 const states = JSON.parse(fs.readFileSync(SF, 'utf8'));
-const font = fs.readFileSync(NV.displayFont(process.cwd(), 'support')).toString('base64');
+const font = fs.readFileSync(NV.displayFont(process.cwd(), 'caption')).toString('base64');
 const TH = NV.brand(process.cwd());
 const rgba = (h, a) => `rgba(${[1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(',')},${a})`;
 const SIZE = +(process.env.NV_CAP_SIZE || 104);

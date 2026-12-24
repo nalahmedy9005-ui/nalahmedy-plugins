@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """البودكاست والمقابلات (كاميرتين أو أكثر لنفس الجلسة)
-  python podcast.py sync  <work> <cam1> <cam2> [cam3...] [--names "نايف,الضيف"] [--wide 3] [--audio ملف_المايك]
+  python podcast.py sync  <work> <cam1> <cam2> [cam3...] [--names "المقدم,الضيف"] [--wide 3] [--audio ملف_المايك]
         ← يزامن الكاميرات بالصوت (cross-correlation) ويحفظ sync.json. --wide = رقم الكاميرا الواسعة (اختياري)
   python podcast.py prep  <work>                          ← تفريغ + صوت نظيف من أوضح مايك + قص سكتات خفيف (gap 0.8)
   python podcast.py episode <work> [--size 1920x1080] [--name اسم] [--capcut اسم] [--no-cut]

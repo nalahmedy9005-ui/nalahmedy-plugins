@@ -14,7 +14,7 @@ function dirs() {
 const isFile = p => { try { return fs.statSync(p).isFile(); } catch { return false; } };
 function displayFont(dir = process.cwd(), role = 'display') {
   if (process.env.NV_FONT) { if (isFile(process.env.NV_FONT)) return process.env.NV_FONT; console.error('⚠ NV_FONT غير موجود، أستخدم البديل: ' + process.env.NV_FONT); }
-  const B = brand(dir), own = (role === 'support' && B.supportFont) || B.displayFont;
+  const B = brand(dir), own = (role === 'support' && B.supportFont) || (role === 'caption' && B.captionFont) || B.displayFont;
   if (own && isFile(own)) return own;
   for (const d of dirs()) for (const n of NAMES) if (isFile(path.join(d, n))) return path.join(d, n);
   return isFile(KIT_FONT) ? KIT_FONT : BUNDLED;

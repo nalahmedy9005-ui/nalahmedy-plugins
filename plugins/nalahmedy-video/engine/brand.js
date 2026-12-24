@@ -11,7 +11,7 @@ function brand(dir) {
       const b = JSON.parse(execFileSync(py, args, { encoding: 'utf8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' }, stdio: ['ignore', 'pipe', 'pipe'] }));
       const p = b.palette;
       return { acc: p.acc, bg: p.bg, cream: p.ink, beige: p.mut, name: b.name || '', handle: b.handle || '',
-        displayFont: b.display_font_file || null, supportFont: b.support_font_file || null };
+        displayFont: b.display_font_file || null, supportFont: b.support_font_file || null, captionFont: b.caption_font_file || null };
     } catch (e) { err = e; }
   }
   if (process.env.NV_BRAND_FILE) throw err;            // هوية محددة صراحة: لا نكمل بالمحايد بصمت

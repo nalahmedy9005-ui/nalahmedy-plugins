@@ -7,7 +7,7 @@
   3. ~/.nalahmedy-video/brand.json بشرط أن يشمل المشروع أو المجلد (projects / folders)
   4. ما فيه هوية ← تصميم محايد
 
-الملف: {"palette": {"bg","ink","acc","clay","hi","mut"}, "display_font", "support_font", "body_font",
+الملف: {"palette": {"bg","ink","acc","clay","hi","mut"}, "display_font", "support_font", "caption_font", "body_font",
         "name", "handle", "follow_line", "publish": {"telegram", "socials": [], "person_terms": []}}
   أو "extends": "مسار ملف آخر" ثم تعديلات فوقه. ومقبول ملف فيه motion_engine_brand أو colors.
 
@@ -17,7 +17,7 @@ import json, os, re, sys
 from pathlib import Path
 
 NEUTRAL = {'palette': {'bg': '#101318', 'ink': '#F4F6FA', 'acc': '#4F8CFF', 'clay': '#2F5FD0', 'hi': '#9CC0FF', 'mut': '#8A93A3'},
-           'display_font': None, 'support_font': None, 'body_font': None, 'grain': .03, 'name': '', 'handle': ''}
+           'display_font': None, 'support_font': None, 'caption_font': None, 'body_font': None, 'grain': .03, 'name': '', 'handle': ''}
 PROJECT_FILES = ('brand.json', 'montag-profile.json')
 
 def _warn(msg):
@@ -43,7 +43,7 @@ def read(path, _depth=0):
     if data.get('extends') and _depth < 3:
         target = Path(os.path.expanduser(data['extends']))
         base = read(target if target.is_absolute() else path.parent / target, _depth + 1) or {}
-    own = {k: data[k] for k in ('palette', 'display_font', 'support_font', 'body_font', 'grain', 'name', 'handle', 'follow_line', 'publish') if k in data}
+    own = {k: data[k] for k in ('palette', 'display_font', 'support_font', 'caption_font', 'body_font', 'grain', 'name', 'handle', 'follow_line', 'publish') if k in data}
     if isinstance(data.get('motion_engine_brand'), dict):
         own = _merge(data['motion_engine_brand'], own)
     c = data.get('colors')
@@ -112,8 +112,9 @@ def active(start=None, project=None):
     return _merge(NEUTRAL, find(start, project) or {})
 
 def font_file(role='display', start=None, project=None):
-    """ملف خط الهوية النشطة (display / support)، أو None لو ما فيه هوية أو الخط غير مثبت."""
-    name = active(start, project).get(role + '_font')
+    """ملف خط الهوية النشطة (display / support / caption)، أو None لو ما فيه هوية أو الخط غير مثبت."""
+    cur = active(start, project)
+    name = cur.get(role + '_font') or (cur.get('support_font') if role == 'caption' else None)
     if not name:
         return None
     if os.path.isfile(os.path.expanduser(name)):
@@ -144,6 +145,6 @@ if __name__ == '__main__':
     a = sys.argv[1:]
     opt = lambda n: a[a.index(n) + 1] if n in a else None
     out = active(opt('--dir'), opt('--project'))
-    for role in ('display', 'support'):
+    for role in ('display', 'support', 'caption'):
         out[role + '_font_file'] = font_file(role, opt('--dir'), opt('--project'))
     print(json.dumps(out, ensure_ascii=False, indent=1))
