@@ -139,7 +139,7 @@ window.render = async S => {
   SUP = S.support ? 'S' : 'T';
   [W, H] = S.fmt === '9x16' ? [1080, 1920] : S.fmt === '3x4' ? [1080, 1440] : [1920, 1080];
   cv.width = W; cv.height = H;
-  for (const f of [font('T', 60), font('C', 60, 700)]) { try { await document.fonts.load(f); } catch (e) { } }
+  for (const f of [font('T', 60), font('C', 60, 700), `700 60px ${SUP}`]) { try { await document.fonts.load(f, 'أب ab'); } catch (e) { } }
   try { await document.fonts.ready; } catch (e) { }
   const IMG = { person: await load(S.person), card: S.card ? await load(S.card.image) : null };
   X.setTransform(1, 0, 0, 1, 0, 0); X.globalAlpha = 1; background();
