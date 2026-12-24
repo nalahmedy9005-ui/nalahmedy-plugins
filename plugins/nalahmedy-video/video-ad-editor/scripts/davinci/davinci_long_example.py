@@ -6,6 +6,7 @@
   python build_long.py stills <timeline> t1 t2 ...          يصدّر صوراً للمراجعة build\\stills
 """
 import json, os, sys, subprocess, re, difflib
+NAME = os.environ.get("NV_NAME", "اسمك")   # اسم صاحب الفيديو على الشاشة
 R = os.environ.get("NV_PROJECT") or os.path.expanduser(r"~\nv_long");   # مجلد مشروعك: عدّله أو عيّن NV_PROJECT
 B = R + r"\build"; SH = B + r"\shots"; AS = B + r"\assets"
 FPS = 30; TW, TH = 3840, 2160; TOTAL = 462.64; PROJECT = "Fable 5.2 Long"
@@ -77,7 +78,7 @@ T(15.6, 16.2, "لعبة", 1600, 660, O); T(16.2, 17.8, "موقع على النت
 T(19.1, 20.0, "فيلم موشن", 1600, 600, O); T(20.0, 21.7, "مونتاج بدافنشي", 1600, 600, O)
 T(22.9, 25.4, "Opus 5.5", 330, 170, W, cx=630); T(23.3, 25.4, "Fable 5.1", 330, 170, W); T(21.9, 25.4, "Fable 5.2", 330, 170, O, cx=3210)
 T(24.3, 25.4, "5 تحديات", 1150, 800, O)
-T(25.4, 28.3, "معك", 620, 330, O, pop=False); T(25.9, 28.3, "نايف الأحمدي", 1020, 760, C)
+T(25.4, 28.3, "معك", 620, 330, O, pop=False); T(25.9, 28.3, NAME, 1020, 760, C)
 T(28.5, 31.9, "تستخدمه", 820, 660, C); T(29.4, 31.9, "ولا أوبس يكفيك", 1300, 660, O)
 # ===== 1) وش الجديد
 bumper(32.0, "وش الجديد")

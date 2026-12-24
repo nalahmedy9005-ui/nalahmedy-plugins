@@ -391,7 +391,7 @@ MOTION.scene({
     ui.forEach(([ic, y]) => { const filled = ic === 'save' && kSave > 0, sc = ic === 'save' ? 1 + .35 * Math.sin(Math.PI * kSave) : 1;
       X.save(); X.translate(990, y); X.scale(sc * 1.5, sc * 1.5); shd(X, 10, 2, .5); icon(X, filled ? 'saveF' : ic, 0, 0, 44, filled ? PAL.acc : '#FFFFFF'); noShd(X); X.restore(); });
     const kr = at(t, A.save + .3, A.save + .8); if (kr > 0 && kr < 1) { X.save(); X.strokeStyle = PAL.acc; X.globalAlpha *= 1 - kr; X.lineWidth = 8; X.beginPath(); X.arc(990, 1400, 50 + 90 * kr, 0, 6.283); X.stroke(); X.restore(); }
-    ctx.text(X, '@nalahmedy', 1000, 1780, { family: 'num', weight: 800, size: 46, color: '#FFFFFF', dir: 'ltr', align: 'right' });
+    ctx.text(X, '@handle', 1000, 1780, { family: 'num', weight: 800, size: 46, color: '#FFFFFF', dir: 'ltr', align: 'right' });
     // tap finger on save
     const kt = at(t, A.save - .05, A.save + .3, 'expoOut') * (1 - at(t, A.save + .6, A.save + .8));
     if (kt > 0) { X.save(); X.globalAlpha *= kt; X.fillStyle = 'rgba(255,255,255,.85)'; X.beginPath(); X.arc(990 + 40 * (1 - kt), 1400 + 60 * (1 - kt), 34, 0, 6.283); X.fill(); X.restore(); }
@@ -420,7 +420,7 @@ MOTION.scene({
     X.save();
     this.row(X, t, ctx, [{ s: 'وأرسل', at: A.k2s }, { s: 'لك', at: H('k2', 1) }], 330, 96, null);
     const kh = at(t, A.tmpl + 1.3, A.tmpl + 1.7, 'expoOut');
-    if (kh > 0) { X.save(); X.globalAlpha *= kh; X.translate(0, (1 - kh) * 30); ctx.text(X, '@nalahmedy', 540, 1600, { family: 'num', weight: 800, size: 50, color: PAL.ink, dir: 'ltr', align: 'center' });
+    if (kh > 0) { X.save(); X.globalAlpha *= kh; X.translate(0, (1 - kh) * 30); ctx.text(X, '@handle', 540, 1600, { family: 'num', weight: 800, size: 50, color: PAL.ink, dir: 'ltr', align: 'center' });
       X.fillStyle = PAL.acc; X.fillRect(540 - 120 * kh, 1626, 240 * kh, 5); X.restore(); }
     X.restore();
     // template card

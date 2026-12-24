@@ -24,8 +24,8 @@ for i in range(p.GetTimelineCount(),0,-1):
     t=p.GetTimelineByIndex(i)
     if t.GetName() in (NAME,"TEST"): mp.DeleteTimelines([t])
 tl=mp.CreateEmptyTimeline(NAME);p.SetCurrentTimeline(tl);t0=tl.GetStartFrame()
-NV=["الجدار","نايف","تدرّج","السبورة"]+["رسم %d"%i for i in range(1,13)]+["نص %d"%i for i in range(1,17)]+["الممسحة","الكابشن","المؤشر"]
-NA=["صوت نايف","قلم","مؤثرات 1","مؤثرات 2","مؤثرات 3"]
+NV=["الجدار","المقدّم","تدرّج","السبورة"]+["رسم %d"%i for i in range(1,13)]+["نص %d"%i for i in range(1,17)]+["الممسحة","الكابشن","المؤشر"]
+NA=["صوت المقدّم","قلم","مؤثرات 1","مؤثرات 2","مؤثرات 3"]
 while tl.GetTrackCount("video")<len(NV): tl.AddTrack("video")
 while tl.GetTrackCount("audio")<len(NA): tl.AddTrack("audio","stereo")
 for i,n in enumerate(NV): tl.SetTrackName("video",i+1,n)
@@ -60,7 +60,7 @@ for i,g in enumerate(SEG):
     e=SEG[i+1]["T"] if i+1<len(SEG) else TOTAL
     z=1.78 if i==0 else (1.0 if i%2 else 1.1)
     cx=1080+(1920-HX[i]*6)*z;cy=1920 if i==0 else 2070+(1080-HT[i]*6)*z
-    r=clip("cam_%s.mp4"%g["clip"],2,g["T"],min(e,END),cx,cy,z,"نايف %02d"%(i+1),g["s"],30);r.SetCDL(CDL)
+    r=clip("cam_%s.mp4"%g["clip"],2,g["T"],min(e,END),cx,cy,z,"المقدّم %02d"%(i+1),g["s"],30);r.SetCDL(CDL)
     s0=min(x["s"] for x in SEG if x["clip"]==g["clip"]);aud("voice_%s.wav"%g["clip"],1,g["T"],g["s"],min(e,END)-g["T"])
 r=clip("wall_top.png",3,SEG[1]["T"],END,label="تدرّج الجدار");r.SetCDL(CDL)
 clip("board_in.mov",4,1.6,2.1,label="السبورة تنزل");clip("board.png",4,2.1,END,label="السبورة")
