@@ -26,4 +26,6 @@ function puppeteer() {
 // Title and caption font: NV_FONT, the user's local fonts, then the bundled Cairo (see engine/user_font.js).
 const { displayFont } = require('../../engine/user_font.js');
 
-module.exports = { WORK, chrome, puppeteer, displayFont };
+const { brand } = require('../../engine/brand.js');
+
+module.exports = { WORK, chrome, puppeteer, displayFont, brand };

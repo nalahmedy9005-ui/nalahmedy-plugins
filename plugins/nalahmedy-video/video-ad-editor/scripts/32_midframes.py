@@ -46,7 +46,7 @@ if "--story" in sys.argv:
     theme = {}
     try: theme = json.load(open(os.path.join(W, "theme.json"), encoding="utf-8"))
     except Exception: pass
-    acc = theme.get("acc", "#D97757")
+    acc = theme.get("acc", "#4F8CFF")
     fmt = lambda t: f"{int(t // 60)}:{t % 60:04.1f}"
     tiles = []
     for n, t, txt in items:

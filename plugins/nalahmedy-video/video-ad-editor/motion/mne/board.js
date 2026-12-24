@@ -17,7 +17,7 @@ export const THEMES = {
   kraft: P => ({ top: '#D2AE7E', bot: '#B98F5B', frame: null, ink: '#201812', acc: '#FFF9EC', alt: deep(P.acc), light: true, gloss: 0, fibers: true }),
 };
 function deep(c) {                                      // لون الهوية بدرجة تنقرأ على سطح فاتح
-  const m = /^#(..)(..)(..)/.exec(c || '#D97757'); let v = m ? [1, 2, 3].map(i => parseInt(m[i], 16)) : [217, 119, 87];
+  const m = /^#(..)(..)(..)/.exec(c || '#4F8CFF'); let v = m ? [1, 2, 3].map(i => parseInt(m[i], 16)) : [79, 140, 255];
   const lum = .3 * v[0] + .59 * v[1] + .11 * v[2]; if (lum > 118) v = v.map(x => Math.round(x * 118 / lum)); return '#' + v.map(x => x.toString(16).padStart(2, '0')).join('');
 }
 const jitter = (pts, seed, amp) => { let d = 0; return pts.map((p, i) => { if (i) d += Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]); return [p[0] + PM.noise(d / 70 + seed * 17, seed) * amp, p[1] + PM.noise(d / 70 + seed * 31, seed + 5) * amp]; }); };   // رجفة يد ناعمة حسب المسافة

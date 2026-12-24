@@ -30,7 +30,7 @@ myproj/
 `project.json`:
 ```json
 { "name": "…", "fps": 60, "width": 1080, "height": 1920, "bpm": 120, "beatsPerBar": 4, "beatOffset": 0,
-  "palette": { "bg": "#F0EBE0", "ink": "#1B1A17", "acc": "#D97757", "clay": "#C15F3C", "hi": "#E8A283", "mut": "#8A847A" },
+  "palette": { "bg": "#F0EBE0", "ink": "#1B1A17", "acc": "#4F8CFF", "clay": "#2F5FD0", "hi": "#9CC0FF", "mut": "#8A847A" },
   "fonts": { "display": "Lalezar", "body": "IBM Plex Sans Arabic", "num": "Inter" },
   "images": { "mark": "@logos/claude_mark.png", "shot": "assets/shot.png" },
   "post": { "grain": 0.04, "vignette": 0.25 },

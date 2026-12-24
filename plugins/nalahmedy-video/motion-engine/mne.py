@@ -18,6 +18,8 @@
 import argparse, json, os, re, shutil, subprocess, sys, time, platform, math, glob, csv
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import directions as DIR
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'engine'))
+import brand as NVB
 import voiceover as VO
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -108,10 +110,8 @@ ASPECTS = {'9:16': (1080, 1920), '3:4': (1080, 1440), '16:9': (1920, 1080), '1:1
 SAFE = {'reels':   {'top': .08, 'bottom': .2, 'left': .06, 'right': .12}, 'tiktok': {'top': .09, 'bottom': .2, 'left': .06, 'right': .13},
         'shorts':  {'top': .08, 'bottom': .17, 'left': .06, 'right': .1}, 'youtube': {'top': .06, 'bottom': .1, 'left': .05, 'right': .05},
         'x':       {'top': .06, 'bottom': .1, 'left': .05, 'right': .05}, 'feed': {'top': .06, 'bottom': .08, 'left': .06, 'right': .06}, 'none': {'top': .05, 'bottom': .05, 'left': .05, 'right': .05}}
-BRANDS = {
-    'naif': {'palette': {'bg': '#141414', 'ink': '#F1ECE1', 'acc': '#D97757', 'clay': '#B5573A', 'hi': '#E8A283', 'mut': '#8C857B'}, 'display_font': 'KOMission-Black', 'grain': .05, 'name': 'نايف الأحمدي', 'handle': '@nalahmedy', 'no_women_images': True},
-    'neutral': {'palette': {'bg': '#101318', 'ink': '#F4F6FA', 'acc': '#4F8CFF', 'clay': '#2F5FD0', 'hi': '#9CC0FF', 'mut': '#8A93A3'}, 'display_font': None, 'grain': .03, 'name': '', 'handle': ''},
-}
+# لا هوية شخصية مدمجة: الهوية تجي من الموجز أو من ملف هوية المشروع (engine/brand.py)
+BRANDS = {'neutral': NVB.NEUTRAL}
 # كلمات مفتاحية → أسلوب (تحليل المعنى، مع أسباب مكتوبة بالخطة)
 RULES = [   # (أسلوب، جذوع كلمات تُطابق بداية الكلمة بعد حذف السوابق ال/و/ب/ل، السبب)
     ('infographic', ['نسب', 'إحصائ', 'احصائ', 'مقارن', 'أرقام', 'ارقام', 'رقم', 'عدد', 'مليون', 'مليار', 'ألف', 'آلاف', 'الاف', 'زياد', 'نمو', 'ريال', 'دولار', 'بالمية', 'بالمئة'], 'فيه أرقام أو مقارنة → إنفوجرافيك يوضّح الرقم'),
@@ -202,8 +202,8 @@ def direct(brief, out):
     hw = jload(HW) or {}
     aspect = brief.get('aspect', '9:16'); W, H = ASPECTS.get(aspect, ASPECTS['9:16'])
     platform_ = brief.get('platform', 'reels' if H > W else 'youtube')
-    brand_key = DIR.brand_for(brief.get('project'), brief.get('brand')); brand = BRANDS.get(brand_key) if isinstance(brand_key, str) else {**BRANDS['neutral'], **brand_key}
-    brand = brand or BRANDS['neutral']
+    brand_key = DIR.brand_for(brief.get('project'), brief.get('brand'), os.path.dirname(os.path.abspath(out)))
+    brand = dict(NVB.NEUTRAL) if isinstance(brand_key, str) else {**NVB.NEUTRAL, **brand_key, 'palette': {**NVB.NEUTRAL['palette'], **(brand_key.get('palette') or {})}}
     os.makedirs(os.path.join(out, 'scenes'), exist_ok=True)
     voiced = bool(brief.get('voice') or brief.get('direction')) and not brief.get('scenes')
     if voiced: return finish_project(brief, out, *voiced_plan(brief, out, hw, H > W * 1.15, brand), hw, aspect, W, H, platform_, brand_key, brand)
@@ -278,18 +278,21 @@ def voiced_plan(brief, out, hw, por, brand):
 def finish_project(brief, out, plan, t, quality, qwhy, vd, hw, aspect, W, H, platform_, brand_key, brand):
     if brief.get('endcard', True) and brand.get('name'):
         plan.append({'id': 'end', 'style': 'endcard', 'text': '', 'start': round(t, 3), 'end': round(t + 3.2, 3), 'dur': 3.2, 'energy': 'mid', 'transition': {'type': 'iris', 'dur': .5},
-                     'why': ['بطاقة المتابعة الختامية (هوية + اسم + دعوة للمتابعة)'], 'params': {'id': 'end', 'name': brand['name'], 'handle': brand.get('handle', ''), 'line': brief.get('follow_line', 'تابعني للمزيد من الشروحات' if brand_key == 'naif' else brand.get('line', 'تابعنا للمزيد'))}})
+                     'why': ['بطاقة المتابعة الختامية (هوية + اسم + دعوة للمتابعة)'], 'params': {'id': 'end', 'name': brand['name'], 'handle': brand.get('handle', ''), 'line': brief.get('follow_line') or brand.get('follow_line') or brand.get('line') or 'تابعنا للمزيد'}})
         t += 3.2
     total = round(t, 3)
-    # الخطوط: KOMission للعناوين لو متوفر بجهاز المستخدم (ما ينشحن مع البلقن)
+    # خط العناوين من هوية المشروع لو متوفر بجهاز المستخدم (الخطوط التجارية ما تنشحن مع البلقن)
     fonts = {'display': 'Cairo', 'body': 'IBM Plex Sans Arabic', 'num': 'Inter'}; extra = []
+    if brand.get('body_font') == 'Cairo': fonts['body'] = 'Cairo'
     if brand.get('display_font'):
-        cand = [os.path.join(os.environ.get('NV_FONTS_DIR') or os.path.expanduser('~/.nalahmedy/fonts'), 'KOMission-Black.otf'), os.path.expanduser(r'~\AppData\Local\Microsoft\Windows\Fonts\KOMission-Black.otf'), r'C:\Windows\Fonts\KOMission-Black.otf', os.path.expanduser('~/Library/Fonts/KOMission-Black.otf'),
-                os.path.join(MOTION, 'fonts', 'KOMission-Black.otf'), os.environ.get('NV_FONT', '')]
-        f = next((c for c in cand if c and os.path.exists(c)), None)
+        name = brand['display_font']
+        dirs = [os.environ.get('NV_FONTS_DIR'), '~/.nalahmedy/fonts', '~/AppData/Local/Microsoft/Windows/Fonts', 'C:/Windows/Fonts', '~/Library/Fonts', os.path.join(MOTION, 'fonts')]
+        cand = [os.path.join(os.path.expanduser(d), name + e) for d in dirs if d for e in ('.otf', '.ttf')] + [os.environ.get('NV_FONT', '')]
+        f = next((c for c in cand if c and os.path.isfile(c)), None)
         if f:
-            os.makedirs(os.path.join(out, 'fonts'), exist_ok=True); shutil.copy(f, os.path.join(out, 'fonts', 'KOMission-Black.otf'))
-            extra.append({'family': 'KOMission', 'file': 'fonts/KOMission-Black.otf', 'weight': '900'}); fonts['display'] = 'KOMission'
+            fn = 'display' + os.path.splitext(f)[1].lower(); os.makedirs(os.path.join(out, 'fonts'), exist_ok=True); shutil.copy(f, os.path.join(out, 'fonts', fn))
+            extra.append({'family': 'BrandDisplay', 'file': 'fonts/' + fn, 'weight': '900'}); fonts['display'] = 'BrandDisplay'
+        else: say(f'⚠ خط العناوين «{name}» غير موجود على هذا الجهاز، أستخدم Cairo')
     images = {}
     for k, v in (brief.get('assets') or {}).items():
         src = v if os.path.isabs(v) else os.path.join(os.getcwd(), v)
@@ -303,7 +306,7 @@ def finish_project(brief, out, plan, t, quality, qwhy, vd, hw, aspect, W, H, pla
                'palette': brand['palette'], 'fonts': fonts, 'extraFonts': extra, 'images': images,
                'post': {'grain': brand.get('grain', .03) if quality != 'fast' else 0, 'vignette': .22 if quality == 'cinematic' else .12},
                'transparent': bool(brief.get('transparent')), 'music': {'key': 'D', 'scale': 'minor', 'progression': [0, 5, 3, 4], 'level': -16 if brief.get('music', not vd) else -60, 'duck': -6},
-               'mne': {'version': VERSION, 'quality': quality, 'aspect': aspect, 'platform': platform_, 'safe': SAFE.get(platform_, SAFE['none']), 'brand': brand_key if isinstance(brand_key, str) else 'custom'},
+               'mne': {'version': VERSION, 'quality': quality, 'aspect': aspect, 'platform': platform_, 'safe': SAFE.get(platform_, SAFE['none']), 'brand': 'neutral' if isinstance(brand_key, str) else 'custom'},
                'scenes': [{'id': s['id'], 'file': f"scenes/{s['id']}.js", **({'transition': s['transition']} if s['transition'] else {})} for s in plan]}
     if mb: project['motionBlur'] = mb
     if vd:

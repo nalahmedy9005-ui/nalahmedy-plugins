@@ -27,6 +27,8 @@ import json, os, re, sys, copy, uuid, shutil, subprocess, time, platform
 from pathlib import Path
 
 ENGINE = Path(__file__).resolve().parent
+sys.path.append(str(ENGINE))
+import brand as NVB
 REF = json.load(open(ENGINE / "capcut_template.json"))
 IS_WIN = platform.system() == "Windows"
 
@@ -36,7 +38,9 @@ uid = lambda: str(uuid.uuid4()).upper()
 
 # ═══════════════════════ 1) الخطة → خط زمني ═══════════════════════
 def load(p):
-    p = Path(p).resolve(); P = json.load(open(p)); P["_dir"] = str(p.parent); return P
+    p = Path(p).resolve(); P = json.load(open(p)); P["_dir"] = str(p.parent)
+    P["theme"] = {**NVB.theme(str(p.parent)), **(P.get("theme") or {})}   # هوية المشروع، وإلا محايد
+    return P
 
 def absp(P, f):
     f = os.path.expanduser(str(f)); return f if os.path.isabs(f) else os.path.normpath(os.path.join(P["_dir"], f))
@@ -470,8 +474,8 @@ def build_capcut(P, R, base):
     for n, lane in enumerate(lanes(R["overlays"], lambda o: o["dur"])):
         tracks.append(track("video", [video_seg(o["file"], o["at"], round(o["dur"] * FPS) / FPS - 0.001, 0.0, 1.0, None, 0.0, tri, tri) for o in lane], f"موشن {n + 1}")); tri += 1
     if R.get("captions"):                       # كابشن = نصوص كاب كت حقيقية؛ كل كلمة مقطع والكلمة الحالية برتقالية وأكبر
-        fp = ENGINE / "kit" / "fonts" / "tajarib.otf"; fp = fp if fp.exists() else ENGINE / "kit" / "fonts" / "Cairo-VF.ttf"; fp = fp.as_posix()
-        th = P.get("theme") or {}; acc = th.get("acc", "#D97757"); A = [int(acc[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        fp = NVB.font_file("support", P.get("_dir")) or NVB.font_file("display", P.get("_dir")) or str(ENGINE / "kit" / "fonts" / "Cairo-VF.ttf"); fp = Path(fp).as_posix()
+        th = P.get("theme") or {}; acc = th.get("acc", "#4F8CFF"); A = [int(acc[i:i + 2], 16) / 255 for i in (1, 3, 5)]
         sty = R["captions"].get("style", {}); size = float(sty.get("capcut_size", sty.get("size", 64) * 0.14)); ty = (0.5 - float(sty.get("y", .86))) * 2
         segs = []
         for x in caption_states(R):

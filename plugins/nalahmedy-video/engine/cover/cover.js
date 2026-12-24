@@ -3,7 +3,7 @@
    spec: { fmt: '9x16'|'3x4'|'yt', title1, title2, chip:{emoji,text,emph}, card:{image,caption}, badge:true,
            person:'cutout.png', personSide:'right'|'left', icon:'🎮' (بدل الكارد بالثمبنيل), theme:{acc,bg,cream} } */
 const cv = document.getElementById('c'), X = cv.getContext('2d');
-let TH = { acc: '#D97757', bg: '#141414', cream: '#F1ECE1' }, W = 1080, H = 1920;
+let TH = { acc: '#4F8CFF', bg: '#101318', cream: '#F4F6FA' }, W = 1080, H = 1920;
 const EMOJI = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
 const font = (f, s, w = 700) => `${w} ${s}px ${f}, C`;
 const hexA = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
@@ -37,18 +37,21 @@ function background() {
   for (let y = s / 2; y < H; y += s) for (let x = s / 2; x < W; x += s) X.fillRect(x, y, 2, 2);
   const v = X.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .8); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)'); X.fillStyle = v; X.fillRect(0, 0, W, H);
 }
+// نص فوق لون التمييز: داكن إذا اللون فاتح (أصفر مثلًا)، وإلا أبيض
+const lum = h => { const n = parseInt(String(h).slice(1), 16); return (.299 * (n >> 16 & 255) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255; };
+const onAcc = () => lum(TH.acc) > .62 ? (lum(TH.bg) < .3 ? TH.bg : '#111418') : '#FFFFFF';
 function titleBox(s, cx, cy, size, rot = -.035) {             // السطر المهم: أبيض على صندوق برتقالي مائل بحد أبيض
   X.font = font('T', size); const tw = lineW(s, size), padX = size * .35, padY = size * .26, bh = size * 1.3 + padY;
   X.save(); X.translate(cx, cy); X.rotate(rot); X.shadowColor = 'rgba(0,0,0,.45)'; X.shadowBlur = size * .4; X.shadowOffsetY = size * .12;
   X.fillStyle = TH.acc; rrect(-tw / 2 - padX, -bh / 2, tw + padX * 2, bh, size * .12); X.fill(); X.shadowColor = 'transparent';
   X.lineWidth = Math.max(4, size * .07); X.strokeStyle = '#FFFFFF'; X.stroke(); X.restore();
-  X.save(); X.translate(cx, cy); X.rotate(rot); drawLine(s, 0, size * .04, size, '#FFFFFF'); X.restore();
+  X.save(); X.translate(cx, cy); X.rotate(rot); drawLine(s, 0, size * .04, size, onAcc()); X.restore();
   return { w: tw + padX * 2, h: bh };
 }
 function asterisk(cx, cy, r, color) { X.save(); X.translate(cx, cy); X.strokeStyle = color; X.lineCap = 'round'; X.lineWidth = r * .22; for (let i = 0; i < 8; i++) { X.rotate(Math.PI / 4); X.beginPath(); X.moveTo(0, r * .2); X.lineTo(0, r); X.stroke(); } X.restore(); }
 function badge(cx, cy, s) {
   X.save(); X.translate(cx, cy); X.rotate(.08); X.shadowColor = 'rgba(0,0,0,.4)'; X.shadowBlur = s * .3; X.fillStyle = TH.acc; rrect(-s / 2, -s / 2, s, s, s * .22); X.fill();
-  X.shadowColor = 'transparent'; X.lineWidth = s * .07; X.strokeStyle = '#FFF'; X.stroke(); X.restore(); asterisk(cx, cy, s * .32, '#FFFFFF');
+  X.shadowColor = 'transparent'; X.lineWidth = s * .07; X.strokeStyle = '#FFF'; X.stroke(); X.restore(); asterisk(cx, cy, s * .32, onAcc());
 }
 function card(img, caption, cx, cy, w, rot = -.06, withBadge = true) {   // صورة بإطار بولارويد مائل
   const ih = img ? w * .92 * img.height / img.width : w * .6, h = w * .08 + ih + (caption ? w * .2 : w * .06);

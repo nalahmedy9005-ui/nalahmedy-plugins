@@ -6,13 +6,13 @@ const puppeteer = NV.puppeteer();
 const specs = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 const out = process.argv[3];
 const dir = __dirname.replace(/\\/g, '/');
-const O = '#D97757', D = '#141414', C = '#F1ECE1';
+const B = NV.brand(process.cwd()), O = B.acc, D = B.bg, C = B.cream;
 
 const css = `
-@font-face{font-family:T;src:url('file:///${dir}/tajarib.otf')}
+${require('../../../../engine/user_font.js').fontFace('T')}
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:3840px;height:2160px;background:transparent;overflow:hidden;font-family:T,'Segoe UI';direction:rtl}
-.k{display:inline-block;direction:ltr;font-family:'Segoe UI';font-weight:700;background:${O};color:#fff;border-radius:18px;padding:6px 30px;margin:0 10px;font-size:.78em;box-shadow:0 8px 0 #a85a40}
+.k{display:inline-block;direction:ltr;font-family:'Segoe UI';font-weight:700;background:${O};color:#fff;border-radius:18px;padding:6px 30px;margin:0 10px;font-size:.78em;box-shadow:0 8px 0 rgba(0,0,0,.35)}
 .en{direction:ltr;unicode-bidi:isolate;font-family:'Segoe UI';font-weight:700}
 `;
 // [Ctrl + B] -> keycap ; {Retime Controls} -> english isolate
@@ -35,7 +35,7 @@ function html(s) {
       <div style="position:absolute;left:240px;top:1550px;width:2400px;color:#f1f1f1;font-size:92px;direction:rtl">${fmt(s.title)}</div>
       <div style="position:absolute;left:240px;top:1720px;width:2400px;display:flex;direction:rtl;align-items:center;gap:40px">
         <img src="file:///${dir}/avatar.jpg" style="width:150px;height:150px;border-radius:50%">
-        <div style="color:#f1f1f1;font-size:70px">نايف الأحمدي<div style="color:#aaa;font-size:48px;font-family:'Segoe UI'">@nalahmedy</div></div>
+        <div style="color:#f1f1f1;font-size:70px">${B.name}<div style="color:#aaa;font-size:48px;font-family:'Segoe UI'">${B.handle}</div></div>
         <div style="background:${sub ? '#272727' : '#f1f1f1'};color:${sub ? '#f1f1f1' : '#0f0f0f'};border-radius:80px;padding:22px 60px 34px;font-size:66px;margin-right:30px">${sub ? 'مشترك' : 'اشتراك'}</div>
         <div style="width:150px;height:150px;border-radius:50%;background:${bell ? O : '#272727'};display:flex;align-items:center;justify-content:center;font-size:84px;${bell ? 'transform:rotate(-14deg)' : ''}">🔔</div>
         <div style="flex:1"></div>
@@ -56,8 +56,8 @@ function html(s) {
         <div style="color:${C};font-size:86px">${fmt(s.t3)}</div>
         <div style="display:flex;gap:40px;direction:rtl"><div style="background:#f1f1f1;color:#0f0f0f;border-radius:90px;padding:20px 80px 40px;font-size:100px">اشتراك</div><div style="width:170px;height:170px;border-radius:50%;background:${O};display:flex;align-items:center;justify-content:center;font-size:96px">🔔</div></div>
       </div>`;
-    case 'end': return `<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 70% 50%,#3a2620,${D} 65%)"></div>
-      <img src="file:///${dir}/naif_cut.png" style="position:absolute;right:260px;bottom:0;height:2000px;filter:drop-shadow(0 0 0 ${O}) drop-shadow(14px 0 0 ${O}) drop-shadow(-14px 0 0 ${O}) drop-shadow(0 -14px 0 ${O}) drop-shadow(0 0 60px rgba(217,119,87,.7))">
+    case 'end': return `<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 70% 50%,${O}33,${D} 65%)"></div>
+      <img src="file:///${dir}/person_cut.png" style="position:absolute;right:260px;bottom:0;height:2000px;filter:drop-shadow(0 0 0 ${O}) drop-shadow(14px 0 0 ${O}) drop-shadow(-14px 0 0 ${O}) drop-shadow(0 -14px 0 ${O}) drop-shadow(0 0 60px ${O})">
       <div style="position:absolute;left:220px;top:380px;width:1900px;display:flex;flex-direction:column;gap:90px;align-items:flex-start;direction:rtl">
         <div style="color:${C};font-size:150px;line-height:1.2">${fmt(s.t1)}</div>
         <div style="background:${O};color:#fff;border:10px solid #fff;transform:rotate(-2deg);font-size:170px;padding:0 80px 40px;border-radius:30px">${fmt(s.t2)}</div>

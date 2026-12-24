@@ -96,7 +96,7 @@
   };
   const PAL0 = () => {
     /* let globals بـcompose ما تبين على window بس تنقرا بالاسم (نفس النطاق العام) — typeof يحمي لو الصفحة مو compose */
-    const acc = typeof ACC !== 'undefined' ? ACC : '#D97757', clay = typeof CLAY !== 'undefined' ? CLAY : acc;
+    const acc = typeof ACC !== 'undefined' ? ACC : '#4F8CFF', clay = typeof CLAY !== 'undefined' ? CLAY : acc;
     return { bg: typeof BG !== 'undefined' ? BG : '#F3EFEA', ink: typeof INK !== 'undefined' ? INK : '#1F1F1D', acc, clay, hi: clay, mut: typeof MUT !== 'undefined' ? MUT : '#8A847A',
       onAcc: typeof onACC === 'function' ? onACC() : '#FFFFFF' };
   };

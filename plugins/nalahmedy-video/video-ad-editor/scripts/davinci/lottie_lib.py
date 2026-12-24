@@ -28,7 +28,7 @@ CAIRO = _find_font()
 def load_theme(path="theme.json"):
     """ألوان صاحب الحساب من theme.json (bg · ink · acc · mut) — لا لون ثابت بالكود."""
     t = json.load(open(path)) if os.path.exists(path) else {}
-    return {"bg": t.get("bg", "#F0EEE6"), "ink": t.get("ink", "#1F1F1D"), "acc": t.get("acc", "#D97757"),
+    return {"bg": t.get("bg", "#F0EEE6"), "ink": t.get("ink", "#1F1F1D"), "acc": t.get("acc", "#4F8CFF"),
             "mut": t.get("mut", "#7A7A75"), "sand": t.get("sand", "#E6DDD1"), "handle": t.get("handle", "")}
 
 
@@ -298,7 +298,7 @@ def icon_arrow_down(cx, cy, s):
 
 
 # ---------- الكابشن (نص عربي + فقاعة على الكلمة المنطوقة بمكانها الحقيقي) ----------
-def caption(doc, words, s, e, cy, card, px=66, maxw=900, ink="#1F1F1D", acc="#D97757", cardc="#F0EEE6"):
+def caption(doc, words, s, e, cy, card, px=66, maxw=900, ink="#1F1F1D", acc="#4F8CFF", cardc="#F0EEE6"):
     """words = [[كلمة, بداية, نهاية], ...] بترتيب النطق. card=True يحط بطاقة كريمية وراه (ملء الشاشة)."""
     face = BOLD; sp = px * 0.30; LH = px * 1.5
     ws = [(w, face.shape(w)[1] * px / face.upm) for w, _, _ in words]
@@ -363,7 +363,7 @@ def coin_rain(doc, t0, t1, n=16, seed=7, gold="#E9B949", rim="#B8862B"):
         doc._layer("coin", a, b, [inner, coin], (0, 0), pop=False, fade=False, extra_ks=ex)
 
 
-def paper_card(doc, t0, t1, cx, cy, w, h, title, rows, face_t=None, ink="#1F1F1D", acc="#D97757", paper="#FFFDF8"):
+def paper_card(doc, t0, t1, cx, cy, w, h, title, rows, face_t=None, ink="#1F1F1D", acc="#4F8CFF", paper="#FFFDF8"):
     """بطاقة ورقة (قائمة مهام): عنوان وصفوف تتعلّم بصح. rows = [(وقت, نص)]."""
     face_t = face_t or BLACK
     doc._layer("paper", t0, t1, [{"ty": "gr", "it": [
@@ -382,7 +382,7 @@ def paper_card(doc, t0, t1, cx, cy, w, h, title, rows, face_t=None, ink="#1F1F1D
 
 
 
-def hearts(doc, t0, t1, n=9, seed=5, reds=("#ED4956", "#D97757")):
+def hearts(doc, t0, t1, n=9, seed=5, reds=("#ED4956", "#F4777F")):
     """قلوب لايك صغيرة تطلع لفوق وتختفي."""
     import random
     rnd = random.Random(seed)

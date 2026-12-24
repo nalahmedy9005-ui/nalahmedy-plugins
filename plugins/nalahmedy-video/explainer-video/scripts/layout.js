@@ -6,9 +6,9 @@ const font = fs.readFileSync(NV.displayFont()).toString('base64');
 const CARD = { x: 48, y: 48, w: 2995, h: 1685 }, BOX = { x: 3052, y: 1372, s: 740 };
 const PH = { cx: 1545, cy: 890, sw: 718, sh: 1560, bz: 48, r: 100 };
 const css = `@font-face{font-family:Tj;src:url(data:font/otf;base64,${font});} html,body{margin:0;background:transparent;width:3840px;height:2160px;overflow:hidden}`;
-const BG = `<div style="position:absolute;inset:0;background:#141414"></div>
+const BG = `<div style="position:absolute;inset:0;background:${NV.brand(process.cwd()).bg}"></div>
 <div style="position:absolute;inset:0;background:radial-gradient(1400px 900px at 3500px 300px, rgba(217,119,87,.16), transparent 70%),radial-gradient(1600px 1000px at 300px 2100px, rgba(217,119,87,.10), transparent 70%)"></div>
-<div style="position:absolute;inset:0;opacity:.07;background-image:radial-gradient(#F1ECE1 1.6px, transparent 1.8px);background-size:44px 44px"></div>
+<div style="position:absolute;inset:0;opacity:.07;background-image:radial-gradient(${NV.brand(process.cwd()).cream} 1.6px, transparent 1.8px);background-size:44px 44px"></div>
 <div style="position:absolute;left:${CARD.x - 6}px;top:${CARD.y - 6}px;width:${CARD.w + 12}px;height:${CARD.h + 12}px;border-radius:34px;background:#0c0c0c;box-shadow:0 30px 90px rgba(0,0,0,.65), 0 0 0 4px rgba(217,119,87,.55)"></div>
 <div style="position:absolute;left:${BOX.x - 8}px;top:${BOX.y - 8}px;width:${BOX.s + 16}px;height:${BOX.s + 16}px;border-radius:40px;background:linear-gradient(160deg,#2a211d,#121212);box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 0 6px #D97757, 0 0 60px rgba(217,119,87,.45)"></div>
 <div style="position:absolute;left:${BOX.x}px;top:${BOX.y + BOX.s + 4}px;width:${BOX.s}px;text-align:center;font-family:Tj;font-size:0px"></div>`;

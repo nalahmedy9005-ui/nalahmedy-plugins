@@ -16,9 +16,12 @@ const url = f => f ? pathToFileURL(path.resolve(path.dirname(process.argv[2]), f
   const pg = await br.newPage(); pg.on('pageerror', e => console.error('[cover] ' + e.message));
   await pg.setViewport({ width: 1920, height: 1920, deviceScaleFactor: 1 });
   await pg.goto(pathToFileURL(path.join(__dirname, 'cover.html')).href, { waitUntil: 'load' });
+  const UF = require('../user_font.js');
+  await pg.addStyleTag({ content: UF.fontFace('T', UF.displayFont(path.dirname(path.resolve(process.argv[2])))) });   // خط الهوية النشطة، وإلا Cairo
+  await pg.evaluate(() => document.fonts.ready);
   fs.mkdirSync(S.out, { recursive: true });
   for (const c of S.covers) {
-    const spec = { ...c, person: url(c.person), card: c.card ? { ...c.card, image: url(c.card.image) } : null, theme: S.theme };
+    const spec = { ...c, person: url(c.person), card: c.card ? { ...c.card, image: url(c.card.image) } : null, theme: { ...require('../brand.js').brand(path.dirname(path.resolve(process.argv[2]))), ...(S.theme || {}) } };
     const d = await pg.evaluate(async s => await window.render(s), spec);
     const f = path.join(S.out, c.file); fs.writeFileSync(f, Buffer.from(d.split(',')[1], 'base64')); console.log('✓', c.file);
   }

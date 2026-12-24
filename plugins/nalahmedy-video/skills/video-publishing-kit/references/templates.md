@@ -6,13 +6,13 @@
 
 ```
 تابعني 👇
-✈️ تيليجرام: https://t.me/+O4CHgjbB86o3MDg0
-▶️ يوتيوب: https://youtube.com/@nalahmedy
-📸 انستقرام: https://instagram.com/nalahmedy
-🎵 تيك توك: https://tiktok.com/@nalahmedy
-𝕏 اكس: https://x.com/nalahmedy1
-نايف الأحمدي @nalahmedy
+✈️ تيليجرام: <publish.telegram>
+▶️ يوتيوب: <من publish.socials>
+📸 انستقرام: <من publish.socials>
+<name> <handle>
 ```
+
+احذف أي سطر ما له قيمة في ملف الهوية، ولا تخترع رابطًا.
 
 في الوصف الإنجليزي استخدم البلوك نفسه بكلمات إنجليزية، و`✈️ Telegram` أولًا.
 

@@ -1,5 +1,10 @@
 # Renders one 4K segment per VO line: screen pieces fitted to the line, smooth zoom in/out onto the control
 import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); from nv_env import EDIT, h264
+from pathlib import Path as _P
+import sys as _sys
+_sys.path.append(str(_P(__file__).resolve().parents[3] / 'engine'))
+import brand as _NVB
+TH = _NVB.theme()
 # being explained (with a ring on it), callout placed away from the action, cards. Writes events.json for mix.py.
 # python build.py [line ids...]   (no ids = all)
 import json, os, subprocess, sys
@@ -75,14 +80,14 @@ def build(lid):
     if n:
         fc.append(f'{"".join(labels)}concat=n={n}:v=1:a=0,tpad=stop_mode=clone:stop_duration={D:.3f},trim=duration={D:.3f},format=yuv420p[base]')
     elif not e.get('char'):
-        fc.append(f'color=c=0x141414:s=3840x2160:r=30:d={D:.3f},format=yuv420p[base]')
+        fc.append(f'color=c=0x{TH["bg"][1:]}:s=3840x2160:r=30:d={D:.3f},format=yuv420p[base]')
     cur = 'base'; idx = n
     if e.get('char'):   # talking character fills the frame; the screen pieces float in a frame on its left
         ins += ['-i', e['char']]
         fc.append(f'[{idx}:v]fps=30,scale=3840:2160:flags=lanczos,setpts=PTS-STARTPTS,tpad=start_duration=0.15:start_mode=clone,'
                   f'tpad=stop_mode=clone:stop_duration={D:.3f},trim=duration={D:.3f},format=yuv420p[cb]'); idx += 1
         if n:
-            fc.append('[base]scale=1220:686,pad=1252:718:16:16:color=0xD97757[mb]')
+            fc.append('[base]scale=1220:686,pad=1252:718:16:16:color=0x{TH["acc"][1:]}[mb]')
             fc.append("[cb][mb]overlay=60:760:enable='gte(t,0.3)'[nb]"); cur = 'nb'
         else: cur = 'cb'
     def ov(png, a, b, fade=0.25, x=0, y=0):

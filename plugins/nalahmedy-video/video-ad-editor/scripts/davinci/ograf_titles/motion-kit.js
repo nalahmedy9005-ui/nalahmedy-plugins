@@ -18,7 +18,7 @@
   const eBack = k => { const s = 1.7; k = k - 1; return k * k * ((s + 1) * k + s) + 1; };
   const spring = k => k >= 1 ? 1 : 1 - Math.exp(-6 * k) * Math.cos(12 * k);
   const C = () => G.X;                                  // كانفس المحرّك
-  const col = n => ({ BG: G.BG || '#F3EFEA', INK: G.INK || '#1F1F1D', ACC: G.ACC || '#D97757', CLAY: G.CLAY || '#BD5D3A', MUT: G.MUT || '#8A847A' })[n];
+  const col = n => ({ BG: G.BG || '#F3EFEA', INK: G.INK || '#1F1F1D', ACC: G.ACC || '#4F8CFF', CLAY: G.CLAY || '#2F5FD0', MUT: G.MUT || '#8A847A' })[n];
   const font = (w, s) => w + ' ' + s + 'px ' + (G.FONT || 'Cairo');
   const rrp = (x, y, w, h, r) => { const X = C(); X.beginPath(); X.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2)); };
   const fmt = n => Math.round(n).toLocaleString('en-US');

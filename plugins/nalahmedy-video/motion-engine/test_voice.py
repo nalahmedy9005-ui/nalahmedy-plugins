@@ -22,8 +22,19 @@ class Ledger(unittest.TestCase):
     def test_needs(self):
         self.assertNotIn('product-animation', D.eligible({})); self.assertIn('product-animation', D.eligible({'product': {'features': ['x']}}))
     def test_brand_isolation(self):
-        self.assertRaises(SystemExit, D.brand_for, 'مقهى', 'naif'); self.assertEqual(D.brand_for('مقهى', None), 'neutral'); b = {'name': 'مقهى', 'palette': {}}
-        D.brand_for('مقهى', b); self.assertEqual(D.brand_for('مقهى', None), b); self.assertEqual(D.brand_for('naif-youtube', None), 'naif'); self.assertEqual(D.brand_for('مقهى 2', None), 'neutral')
+        tmp = tempfile.mkdtemp(); home = os.path.join(tmp, 'home', 'brand.json'); os.makedirs(os.path.dirname(home)); work = os.path.join(tmp, 'mine')
+        pathlib.Path(home).write_text(json.dumps({'name': 'صاحب', 'palette': {'bg': '#111111'}, 'projects': ['me-']}), encoding='utf-8')
+        old = {k: os.environ.pop(k, None) for k in ('NV_HOME_BRAND', 'NV_BRAND_FILE')}; os.environ['NV_HOME_BRAND'] = home
+        try:
+            self.assertEqual(D.brand_for('مقهى', None, work), 'neutral')
+            self.assertEqual(D.brand_for('me-youtube', None, work)['name'], 'صاحب')
+            b = {'name': 'مقهى', 'palette': {}}; D.brand_for('مقهى', b); self.assertEqual(D.brand_for('مقهى', None, work), b)
+            self.assertEqual(D.brand_for('مقهى 2', None, work), 'neutral')
+            self.assertRaises(SystemExit, D.brand_for, 'مقهى 2', 'naif', work)
+        finally:
+            os.environ.pop('NV_HOME_BRAND')
+            for k, v in old.items():
+                if v is not None: os.environ[k] = v
     def test_corrupt_ledger_kept(self):
         p = os.environ['NV_LEDGER']; pathlib.Path(p).write_text('{bad', encoding='utf-8'); self.assertEqual(D.history('q'), [])
         self.assertTrue([f for f in os.listdir(os.path.dirname(p)) if '.bad-' in f])

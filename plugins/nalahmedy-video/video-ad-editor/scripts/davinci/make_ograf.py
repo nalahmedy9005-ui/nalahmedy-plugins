@@ -18,7 +18,7 @@ while os.path.exists(os.path.join(root, f"{name}_v{n}")): n += 1
 D = os.path.join(root, f"{name}_v{n}"); os.makedirs(D)
 tp = a.theme or os.path.join(a.work, "theme.json")
 t = json.load(open(tp, encoding="utf-8")) if os.path.exists(tp) else {}
-theme = {k: t.get(k, d) for k, d in [("bg", "#F0EEE6"), ("ink", "#1F1F1D"), ("acc", "#D97757"), ("clay", "#BD5D3A"), ("mut", "#7A7A75"), ("font", "Cairo")]}
+theme = {k: t.get(k, d) for k, d in [("bg", "#F0EEE6"), ("ink", "#1F1F1D"), ("acc", "#4F8CFF"), ("clay", "#2F5FD0"), ("mut", "#7A7A75"), ("font", "Cairo")]}
 shutil.copy(os.path.join(SCRIPTS, "motion-kit.js"), D)
 shutil.copy(os.path.join(HERE, "ograf_wrap.js"), os.path.join(D, "main.js"))
 shutil.copy(a.scene, os.path.join(D, "scene.js"))

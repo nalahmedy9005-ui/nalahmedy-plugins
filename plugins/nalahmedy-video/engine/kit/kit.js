@@ -3,7 +3,11 @@
    window.setup(o) ثم window.render(t) — الخلفية شفافة، والراسم يحوّلها ProRes 4444 بقناة شفافية.
    الأنواع: searchbar · spaced · particles · ring · glitch · flash · claude · glass · lower  (التفاصيل بـ references/motion-kit.md) */
 const cv = document.getElementById('c'), X = cv.getContext('2d');
-const TH = { acc: '#D97757', bg: '#141414', cream: '#F1ECE1', beige: '#E6DED0' };
+const TH = { acc: '#4F8CFF', bg: '#101318', cream: '#F4F6FA', beige: '#8A93A3' };   // محايد، وتغطيه هوية المشروع عبر theme
+// نص فوق لون التمييز: داكن إذا اللون فاتح (أصفر مثلًا)، وإلا أبيض
+const lum = h => { const n = parseInt(String(h).slice(1), 16); return (.299 * (n >> 16 & 255) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255; };
+const onAcc = () => lum(TH.acc) > .62 ? (lum(TH.bg) < .3 ? TH.bg : '#111418') : '#FFFFFF';
+const CLAUDE_ORANGE = '#D97757';   // لون أيقونة كلود الأصلي (ليس لون هوية)
 let O = {}, W = 1920, H = 1080, u = 1, ST = {};
 
 /* ── math ── */
@@ -181,7 +185,7 @@ function flash(t) {
 }
 
 /* ════════════ claude — أيقونة كلود كود تطلع وترد بكلام وإيموجي (للشروحات) ════════════
-   الشكل مطابق للأيقونة الأصلية اللي أرسلها نايف (engine/kit/claude_icon_ref.jpg): شبكة 11×8، عيون مربعة سوداء
+   الشكل مطابق للأيقونة الأصلية (engine/kit/claude_icon_ref.jpg): شبكة 11×8، عيون مربعة سوداء
    بالعمود 2 و8 بالصف 2، أربع رجول (أعمدة 1،3،7،9)، وحد ستيكر أبيض بظل ناعم.
    o: text, emoji, mood ('normal'|'happy'|'wow'|'love'|'cool'|'laugh'|'think'|'shy'), corner ('br'|'bl'|'tr'|'tl'), tag */
 const CRAB = ['.XXXXXXXXX.', '.XXXXXXXXX.', 'XXXXXXXXXXX', 'XXXXXXXXXXX', '.XXXXXXXXX.', '.XXXXXXXXX.', '.X.X...X.X.', '.X.X...X.X.'];
@@ -201,7 +205,7 @@ function drawCrab(cx, by, px, mood, t, legPh) {
   X.save(); X.shadowColor = 'rgba(0,0,0,.38)'; X.shadowBlur = px * 1.1; X.shadowOffsetY = px * .35; X.fillStyle = '#FFFFFF';
   for (const [x, y, w, h] of crabCells(x0, y0, px, legPh, m)) { rrect(x, y, w, h, m * .9); X.fill(); }
   X.restore();
-  X.fillStyle = TH.acc; for (const [x, y, w, h] of crabCells(x0, y0, px, legPh, 0)) X.fillRect(x, y, w, h);
+  X.fillStyle = CLAUDE_ORANGE; for (const [x, y, w, h] of crabCells(x0, y0, px, legPh, 0)) X.fillRect(x, y, w, h);
   const ex = [x0 + 2 * px, x0 + 8 * px], ey = y0 + 2 * px + px * .05; X.fillStyle = '#000';
   const blink = (mood === 'normal' || mood === 'cool') && (t % 2.7) > 2.55;
   for (const e of ex) {
@@ -228,7 +232,7 @@ function claude(t) {
   const mood = t < .6 ? 'normal' : (O.mood || 'happy'), legPh = Math.sin(t * 9) * (t < .9 ? 1 : .25);
   X.save(); X.translate(cx, by); X.scale(1 / squash, squash); X.translate(-cx, -by);
   drawCrab(cx, by, px, mood, t, legPh); X.restore();
-  if (O.tag !== false) txt(O.tag || 'Claude', cx, by - 8.9 * px - 26 * u, { f: 'I', w: 700, size: 26 * u, dir: 'ltr', color: TH.acc, alpha: enter * (1 - exit) });
+  if (O.tag !== false) txt(O.tag || 'Claude', cx, by - 8.9 * px - 26 * u, { f: 'I', w: 700, size: 26 * u, dir: 'ltr', color: CLAUDE_ORANGE, alpha: enter * (1 - exit) });
   // الفقاعة
   const bk = back(prog(t, .7, .4)) * (1 - exit); if (bk <= 0) return;
   const lines = wrap(O.text || '', 760 * u, 46 * u);
@@ -298,7 +302,7 @@ function caption(t) {
       rrect(-wid[i] / 2 - padX, -A - padY, wid[i] + padX * 2, A + D + padY * 2, 12 * u); X.fill(); X.restore(); }
     if (act && fx === 'under') { X.save(); X.fillStyle = TH.acc; rrect(r - wid[i], y + D + size * .08, wid[i], size * .13, size * .06); X.fill(); X.restore(); }
     let color = '#FFFFFF';
-    if (fx === 'box') color = act ? '#FFFFFF' : em ? TH.acc : '#FFFFFF';
+    if (fx === 'box') color = act ? onAcc() : em ? TH.acc : '#FFFFFF';
     else if (fx === 'color' || fx === 'under' || fx === 'pill' || fx === 'glow' || fx === 'bold') color = act ? TH.acc : em ? '#FFE3A3' : (fx === 'bold' ? '#FFFFFF' : 'rgba(255,255,255,.92)');
     if (one) color = em ? TH.acc : '#FFFFFF';
     const stroke = fx === 'pill' ? 0 : (act && fx === 'box') ? 0 : size * (fx === 'bold' || one ? .16 : .1);
@@ -349,7 +353,7 @@ function hook(t) {
     const tw = measureT(O.title2, 'T', sz), px = sz * .35, bh = sz * 1.45;
     X.save(); X.translate(W / 2, y + bh * .3); X.rotate(-.035); X.shadowColor = 'rgba(0,0,0,.45)'; X.shadowBlur = sz * .4; X.fillStyle = TH.acc;
     rrect(-tw / 2 - px, -bh / 2, tw + px * 2, bh, sz * .12); X.fill(); X.shadowBlur = 0; X.lineWidth = Math.max(4, sz * .07); X.strokeStyle = '#FFFFFF'; X.stroke();
-    txt(O.title2, 0, sz * .04, { size: sz, color: '#FFFFFF' }); X.restore();
+    txt(O.title2, 0, sz * .04, { size: sz, color: onAcc() }); X.restore();
   }
   X.restore();
 }
@@ -441,7 +445,7 @@ function paper(t) {
 
 /* ════════════ leak — تسريب ضوء دافي يمر على اللقطة (طبيعة/فلوق) ════════════ o: seed, strength, colors [] */
 function leak(t) {
-  const d = O.dur, a = Math.sin(Math.PI * cl(t / d)) * (O.strength ?? .7), R = rng(O.seed || 11), cs = O.colors || ['#FFB347', '#D97757', '#FFE08A'];
+  const d = O.dur, a = Math.sin(Math.PI * cl(t / d)) * (O.strength ?? .7), R = rng(O.seed || 11), cs = O.colors || ['#FFB347', TH.acc, '#FFE08A'];
   X.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 4; i++) {
     const x0 = R.range(-.2, 1.2) * W, y0 = R.range(0, 1) * H, vx = R.range(-.4, .4) * W, r0 = R.range(.35, .7) * Math.max(W, H);
@@ -486,7 +490,7 @@ function price(t) {
   X.save(); X.rotate(t * .4); X.shadowColor = 'rgba(0,0,0,.4)'; X.shadowBlur = 30 * S; X.fillStyle = TH.acc; burst(210 * S, 16, .86); X.fill(); X.shadowBlur = 0; X.lineWidth = 6 * S; X.strokeStyle = '#FFFFFF'; X.stroke(); X.restore();
   if (O.old) { const ko = eo(prog(t, .25, .3)); txt(`${O.old} ${cur}`, 0, -95 * S, { f: 'C', w: 700, size: 46 * S, color: 'rgba(255,255,255,.85)', alpha: ko });
     const lw = 150 * S * eo(prog(t, .55, .3)); X.strokeStyle = TH.bg; X.lineWidth = 6 * S; X.beginPath(); X.moveTo(-75 * S, -88 * S); X.lineTo(-75 * S + lw, -102 * S); X.stroke(); }
-  const kn = back(prog(t, .7, .45)); X.save(); X.scale(kn, kn); txt(String(O.now ?? ''), 0, 0, { f: 'C', w: 800, size: 130 * S, color: '#FFFFFF', shadow: 'rgba(0,0,0,.35)', blur: 12 * S }); X.restore();
+  const kn = back(prog(t, .7, .45)); X.save(); X.scale(kn, kn); txt(String(O.now ?? ''), 0, 0, { f: 'C', w: 800, size: 130 * S, color: onAcc(), shadow: 'rgba(0,0,0,.35)', blur: 12 * S }); X.restore();
   txt(cur, 0, 85 * S, { f: 'C', w: 700, size: 44 * S, color: TH.bg, alpha: eo(prog(t, .8, .3)) });
   X.restore();
   if (O.badge) { const kb = back(prog(t, 1.0, .45)) * (1 - q); X.save(); X.translate(cx + 170 * S, cy - 170 * S); X.rotate(.18); X.scale(kb, kb); X.font = font('C', 44 * S, 800);
@@ -517,7 +521,7 @@ function cta(t) {
   X.save(); X.globalAlpha = cl(prog(t, 0, .15)) * (1 - q); X.translate(W / 2, y); X.scale(k * (pulse - press), k * (pulse - press));
   const rp = (t % 1.2) / 1.2; X.strokeStyle = hexA(TH.acc, (1 - rp) * .8); X.lineWidth = 6 * u; rrect(-bw / 2 - rp * 30 * u, -bh / 2 - rp * 30 * u, bw + rp * 60 * u, bh + rp * 60 * u, bh); X.stroke();
   X.shadowColor = hexA(TH.acc, .6); X.shadowBlur = 40 * u; X.fillStyle = TH.acc; rrect(-bw / 2, -bh / 2, bw, bh, bh / 2); X.fill(); X.shadowBlur = 0; X.lineWidth = 5 * u; X.strokeStyle = '#FFFFFF'; X.stroke();
-  txt(s, 0, 4 * u, { size, color: '#FFFFFF' }); X.restore();
+  txt(s, 0, 4 * u, { size, color: onAcc() }); X.restore();
   if (O.sub) txt(O.sub, W / 2, y + bh * .95, { f: 'C', w: 700, size: 40 * u, color: '#FFFFFF', alpha: eo(prog(t, .4, .3)) * (1 - q), shadow: 'rgba(0,0,0,.8)', blur: 14 * u });
   const fk = eo(prog(t, .5, .4)) * (1 - q); if (fk > 0) { X.save(); X.globalAlpha = fk; X.font = `${110 * u}px "Segoe UI Emoji","Apple Color Emoji",sans-serif`; X.textAlign = 'center'; X.textBaseline = 'middle';
     X.fillText('👆', W / 2 + bw * .62, y + bh * .7 + (1 - fk) * 120 * u - press * 300 * u); X.restore(); }
@@ -544,7 +548,7 @@ function endcard(t) {
     txt(s, W / 2 - 20 * u, y, { f: 'C', w: 700, size: 54 * u, color: '#FFFFFF' }); X.restore(); y += 96 * u; });
   if (O.cta) { const kc = back(prog(t, 1.2 + (O.rows || []).length * .18, .45)), size = 58 * u, tw = measureT(O.cta, 'T', size), bw = tw + 110 * u, bh = 110 * u, yy = Math.min(H - 120 * u, y + 90 * u);
     X.save(); X.globalAlpha = cl(kc); X.translate(W / 2, yy); X.scale(kc * (1 + .025 * Math.sin(t * 6)), kc * (1 + .025 * Math.sin(t * 6))); X.fillStyle = TH.acc; rrect(-bw / 2, -bh / 2, bw, bh, bh / 2); X.fill(); X.lineWidth = 5 * u; X.strokeStyle = '#FFFFFF'; X.stroke();
-    txt(O.cta, 0, 4 * u, { size, color: '#FFFFFF' }); X.restore(); }
+    txt(O.cta, 0, 4 * u, { size, color: onAcc() }); X.restore(); }
 }
 
 

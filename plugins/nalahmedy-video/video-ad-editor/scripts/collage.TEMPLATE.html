@@ -10,7 +10,7 @@
    ============================================================ */
 const CFG=window.CFG||{style:'collage',logos:{},assets:'collage-assets/'};
 const W=1080,H=1920,X=document.getElementById('c').getContext('2d');
-let TH={bg:'#F0EEE6',ink:'#1F1F1D',acc:'#D97757',clay:'#BD5D3A',mut:'#7A7A75',font:'Cairo',handle:''};
+let TH={bg:'#F0EEE6',ink:'#1F1F1D',acc:'#4F8CFF',clay:'#2F5FD0',mut:'#7A7A75',font:'Cairo',handle:''};
 let BG,INK,ACC,CLAY,MUT,PAPER='#F7F3EA',DARK='#1C1B19',FONT='Cairo',FF;
 const cl=(v,a,b)=>Math.min(b,Math.max(a,v)), pr=(t,a,b)=>cl((t-a)/(b-a),0,1), lerp=(a,b,k)=>a+(b-a)*k;
 const sp=k=>k>=1?1:1-Math.exp(-6.5*k)*Math.cos(k*Math.PI*1.9), ex=k=>k>=1?1:1-Math.pow(2,-10*k), ei=k=>Math.pow(k,2.2), eo=k=>1-Math.pow(1-k,3);

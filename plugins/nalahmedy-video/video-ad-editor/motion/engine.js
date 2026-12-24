@@ -757,7 +757,7 @@ async function boot() {
   try {
     const proj = S.proj = await j(PROJ + 'project.json');
     S.W = proj.width || 1080; S.H = proj.height || 1920; S.fps = proj.fps || 60;
-    S.P = Object.assign({ bg: '#F0EBE0', ink: '#1B1A17', acc: '#D97757', clay: '#C15F3C', hi: '#E8A283', mut: '#8A847A' }, proj.palette || {});
+    S.P = Object.assign({ bg: '#F0EBE0', ink: '#1B1A17', acc: '#4F8CFF', clay: '#2F5FD0', hi: '#9CC0FF', mut: '#8A847A' }, proj.palette || {});
     FAMS = Object.assign(FAMS, proj.fonts || {});
     if (G.FX && G.FX.D) for (const [k, f] of Object.entries(G.FX.D.curves)) if (!E[k]) E[k] = f;   // منحنيات ديزني بالاسم: at(t,a,b,'enter') · kf(…'settle')
     // 🎨 بنك الستايلات (styles.js): project.style = "paperCut" أو "explainer+keynote" — ألوانه وخطوطه للمحرّك كله، وctx.S للمشاهد

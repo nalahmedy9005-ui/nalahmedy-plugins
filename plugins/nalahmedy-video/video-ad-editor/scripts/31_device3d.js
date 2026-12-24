@@ -2,7 +2,7 @@
 //   node 31_device3d.js <demo.json> [preview 1.2 4.5 …]      ← بلا preview = الفيديو الكامل
 // demo.json: { "src": "screen.mov" | ["a.png","b.png"], "holds":[…], "size":[1080,1920], "device":"phone"|"laptop",
 //   "moves":[{"t":0,"rx":10,"ry":-30,"s":0.9},{"t":2,"s":2.2,"fx":0.4,"fy":0.2}], "taps":[{"t":3,"x":.4,"y":.2}],
-//   "title":[{"s":0,"e":2,"text":"…"}], "bg":["#0B0A12","#3B2A6B"], "acc":"#D97757", "ink":"#F0EBE0", "metal":"#8f9196", "fit":"contain"|"cover", "reflect":0.25 }   // reflect: 0 = بلا انعكاس · 1 = لمعة كاملة
+//   "title":[{"s":0,"e":2,"text":"…"}], "bg":["#0B0A12","#3B2A6B"], "acc":"#4F8CFF", "ink":"#F0EBE0", "metal":"#8f9196", "fit":"contain"|"cover", "reflect":0.25 }   // reflect: 0 = بلا انعكاس · 1 = لمعة كاملة
 // (rx,ry,rz بالدرجات = لفّة الجهاز · s = قرب الكاميرا · fx,fy = النقطة اللي تقرّب عليها من الشاشة 0-1)
 const puppeteer = require('puppeteer-core');
 require('../motion/vendor.js')();
@@ -54,7 +54,7 @@ const srv = http.createServer((req, res) => {
 (async () => {
   await new Promise(r => srv.listen(0, '127.0.0.1', r)); const port = srv.address().port;
   const CFG = { size: [OW, OH], device: D.device || 'phone', bg: D.bg || [theme.bg || '#0B0A12', theme.acc ? theme.acc + '66' : '#3B2A6B'],
-    acc: D.acc || theme.acc || '#D97757', ink: D.ink || theme.ink || '#F0EBE0', font: D.font || theme.font || 'Cairo', metal: D.metal, fit: D.fit || 'contain', reflect: D.reflect ?? 0.25 };
+    acc: D.acc || theme.acc || '#4F8CFF', ink: D.ink || theme.ink || '#F0EBE0', font: D.font || theme.font || 'Cairo', metal: D.metal, fit: D.fit || 'contain', reflect: D.reflect ?? 0.25 };
   const b = await puppeteer.launch({ executablePath: CHROME, headless: 'new',
     args: ['--no-sandbox', ...glArgs(), '--force-device-scale-factor=1'] });
   const p = await b.newPage(); await p.setViewport({ width: OW, height: OH });

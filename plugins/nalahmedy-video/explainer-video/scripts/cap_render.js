@@ -6,7 +6,9 @@ const NV = require('./nv_env.js');
 const pup = NV.puppeteer();
 const [, , SF, OUT, WI, WC] = process.argv;
 const states = JSON.parse(fs.readFileSync(SF, 'utf8'));
-const font = fs.readFileSync(NV.displayFont()).toString('base64');
+const font = fs.readFileSync(NV.displayFont(process.cwd(), 'support')).toString('base64');
+const TH = NV.brand(process.cwd());
+const rgba = (h, a) => `rgba(${[1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(',')},${a})`;
 const SIZE = +(process.env.NV_CAP_SIZE || 104);
 const LATIN = "'Segoe UI','Helvetica Neue',Arial";
 const HTML = `<html><head><meta charset="utf-8"><style>
@@ -14,11 +16,11 @@ const HTML = `<html><head><meta charset="utf-8"><style>
 html,body{margin:0;background:transparent}
 #strip{width:3000px;height:300px;display:flex;align-items:center;justify-content:center;direction:rtl;font-family:Tj,${LATIN};}
 #plate{display:flex;direction:rtl;align-items:center;gap:${Math.round(SIZE * .32)}px;padding:6px 62px 22px;border-radius:44px;background:rgba(20,20,20,.92);
- border:3px solid rgba(217,119,87,.6);box-shadow:0 14px 44px rgba(0,0,0,.5), inset 0 -6px 0 rgba(217,119,87,.28);font-size:${SIZE}px;font-weight:800;line-height:1.5;color:#F1ECE1;white-space:nowrap}
+ border:3px solid ${rgba(TH.acc, .6)};box-shadow:0 14px 44px rgba(0,0,0,.5), inset 0 -6px 0 ${rgba(TH.acc, .28)};font-size:${SIZE}px;font-weight:800;line-height:1.5;color:${TH.cream};white-space:nowrap}
 .w{display:inline-block;transform-origin:50% 62%;transition:none;unicode-bidi:isolate}
-.w.past{color:#F1ECE1}
-.w.up{color:#F1ECE1;opacity:.55}
-.w.act{color:#D97757;transform:scale(1.08)}
+.w.past{color:${TH.cream}}
+.w.up{color:${TH.cream};opacity:.55}
+.w.act{color:${TH.acc};transform:scale(1.08)}
 .w.lat{font-family:${LATIN},Tj;font-weight:700;font-size:.84em}
 .wrap{display:inline-flex;direction:rtl;align-items:baseline}
 .ltr{display:inline-flex;direction:ltr;align-items:baseline;gap:.34em}

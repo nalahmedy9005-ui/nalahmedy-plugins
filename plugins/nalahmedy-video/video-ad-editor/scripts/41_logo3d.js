@@ -1,7 +1,7 @@
 // شعارات 3D حقيقية لريل الكلام (three.js): بلاطة بسماكة وإضاءة وانعكاس، تطلع فريمات PNG شفافة
 // وتنرسم فوق المونتاج بـMV.overlay('<name>', X, t, R). يشتغل على الماك والسحابة والجوال (_chrome_flags.js).
 //   node 41_logo3d.js <work> <spec.json> [preview 0.2 1.5 …]
-// spec.json: { "name":"logos", "from":0, "to":6.5, "size":[1080,900], "fps":30, "rim":"#D97757", "shadow":true,
+// spec.json: { "name":"logos", "from":0, "to":6.5, "size":[1080,900], "fps":30, "rim":"#4F8CFF", "shadow":true,
 //   "tiles":[ { "img":"assets/capcut.png", "face":"#FFFFFF", "side":"#E3DED4", "size":330, "x":760, "y":420, "logoScale":0.6,
 //               "keys":[ {"t":0,"s":0.6,"ry":-70,"o":0}, {"t":0.6,"s":1,"ry":0,"o":1}, {"t":3,"x":540,"ease":"inout"} ], "float":1, "phase":0 } ] }
 // keys: t (ثواني من from) · x,y (بكسل داخل size) · s (حجم نسبي) · rx,ry,rz (درجات) · o (شفافية) · ease: out|inout|back|lin

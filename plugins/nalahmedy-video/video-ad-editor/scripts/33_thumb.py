@@ -55,7 +55,7 @@ bg = arg("--bg") or (th["bg"] if th.get("bg", "").startswith("#") and lum(th["bg
 light = lum(bg) > 150
 bg2 = "#%02X%02X%02X" % tuple(int(int(bg.lstrip("#")[i:i + 2], 16) * (.9 if light else .45)) for i in (0, 2, 4))   # الأطراف أغمق شوي — مو أسود
 ink = th.get("ink", "#1F1F1D") if light else "#FFFFFF"
-acc = th.get("acc", "#D97757"); font = th.get("font", "Cairo")
+acc = th.get("acc", "#4F8CFF"); font = th.get("font", "Cairo")
 words = len(title.replace("|", " ").replace("*", "").split())
 if words > 5: print(f"⚠️ العنوان {words} كلمات — 3-5 أحسن للثمبنيل")
 lines = title.split("|"); longest = max(len(l.replace("*", "")) for l in lines)

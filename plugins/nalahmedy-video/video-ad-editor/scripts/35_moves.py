@@ -691,7 +691,7 @@ def _guess(cut, acc, tone, top):
     darkest = min(top, key=lambda c: sum(int(c["hex"][i:i + 2], 16) for i in (1, 3, 5)))["hex"] if top else "#111111"
     lightest = max(top, key=lambda c: sum(int(c["hex"][i:i + 2], 16) for i in (1, 3, 5)))["hex"] if top else "#FFFFFF"
     bg, ink = (top[0]["hex"], lightest) if tone["lum"] < 110 else (top[0]["hex"], darkest)
-    return {"families": fam, "personality": pers, "palette": {"bg": bg, "ink": ink, "acc": acc or "#D97757", "mut": "?", "hi": "?"}}
+    return {"families": fam, "personality": pers, "palette": {"bg": bg, "ink": ink, "acc": acc or "#4F8CFF", "mut": "?", "hi": "?"}}
 
 
 def steal(rest):

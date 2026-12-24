@@ -37,10 +37,10 @@
      cues = متى يناسب (يقراها 35_moves.py) · blend = أحلى خلطات · lockAcc = لونه جزء من هويته (ما ياخذ لون هوية المستخدم) */
   const TOK = {
     keynote: { name: 'كينوت', desc: 'فراغ كبير، كلمة وحدة تحمل المشهد، حركة قليلة مضبوطة', families: ['calm', 'onetake'], personality: 'clean',
-      palette: { bg: '#F5F5F7', ink: '#1D1D1F', acc: '#D97757', mut: '#6E6E73', hi: '#F6C7A8' }, fonts: { display: 'IBM Plex Sans Arabic', body: 'IBM Plex Sans Arabic', num: 'Inter' },
+      palette: { bg: '#F5F5F7', ink: '#1D1D1F', acc: '#0071E3', mut: '#6E6E73', hi: '#9CC8F5' }, fonts: { display: 'IBM Plex Sans Arabic', body: 'IBM Plex Sans Arabic', num: 'Inter' },
       post: { grain: 0, vignette: 0.10 }, surface: 'clean', card: 'soft', label: 'clean', person: 'plain', needsCut: true, cues: ['reveal', 'number', 'launch', 'calm'], blend: ['explainer', 'devCard', 'studio3D'] },
     glassUI: { name: 'زجاج الواجهة', desc: 'إشعارات وكروت وويدجت بمادة زجاجية فوق الفيديو، كأن الشاشة تتكلم', families: ['editorial', 'punch'], personality: 'organic',
-      palette: { bg: '#0E1116', ink: '#FFFFFF', acc: '#D97757', mut: 'rgba(255,255,255,.72)', hi: '#FFD9C7' }, fonts: { display: 'Readex Pro', body: 'Readex Pro', num: 'Inter' },
+      palette: { bg: '#0E1116', ink: '#FFFFFF', acc: '#3DD6C6', mut: 'rgba(255,255,255,.72)', hi: '#B9F2EB' }, fonts: { display: 'Readex Pro', body: 'Readex Pro', num: 'Inter' },
       post: { grain: 0, vignette: 0.12 }, surface: 'video', card: 'glass', label: 'notif', person: 'plain', needsCut: false, cues: ['tech', 'app', 'list', 'chat'], blend: ['keynote', 'terminal'] },
     explainer: { lockAcc: true, name: 'شرح صحفي', desc: 'ورق ودبابيس وقلم تحديد وخيط أحمر — المعلومة تطلع موثّقة (Vox / جوني هاريس)', families: ['editorial'], personality: 'organic',
       palette: { bg: '#EDE5D3', ink: '#1B1A17', acc: '#FFE14D', mut: '#6B6255', hi: '#C8382B', paper: '#FBF7EE' }, fonts: { display: 'Aref Ruqaa', body: 'IBM Plex Sans Arabic', num: 'Inter', hand: 'Aref Ruqaa' },
@@ -58,7 +58,7 @@
       palette: { bg: '#FFFFFF', ink: '#111111', acc: '#E30613', mut: '#777777' }, fonts: { display: 'Noto Kufi Arabic', body: 'IBM Plex Sans Arabic', num: 'Inter' },
       post: { grain: 0, vignette: 0 }, surface: 'grid', card: 'block', label: 'bar', person: 'plain', needsCut: true, cues: ['number', 'list', 'steps', 'data'], blend: ['editorial', 'brutal'] },
     doodle: { name: 'رسم يد', desc: 'أسهم ودوائر بقلم تنرسم وهي تلحق الكلام، والخط «يغلي» شوي', families: ['calm', 'editorial'], personality: 'organic',
-      palette: { bg: '#FBFAF6', ink: '#1B1A17', acc: '#D97757', mut: '#8A847A' }, fonts: { display: 'Aref Ruqaa', body: 'IBM Plex Sans Arabic', num: 'Inter', hand: 'Aref Ruqaa' },
+      palette: { bg: '#FBFAF6', ink: '#1B1A17', acc: '#2F6F4F', mut: '#8A847A' }, fonts: { display: 'Aref Ruqaa', body: 'IBM Plex Sans Arabic', num: 'Inter', hand: 'Aref Ruqaa' },
       post: { grain: 0.02, vignette: 0 }, surface: 'video', card: 'sketch', label: 'circled', person: 'plain', needsCut: false, cues: ['emphasis', 'explain', 'arrow', 'tip'], blend: ['paperCut', 'explainer'] },
     terminal: { lockAcc: true, name: 'تيرمنال', desc: 'نافذة كود داكنة، مؤشر يومض، أوامر تنكتب ونتايج تطلع', families: ['punch', 'editorial'], personality: 'mechanical',
       palette: { bg: '#0D1117', ink: '#E6EDF3', acc: '#3FB950', mut: '#7D8590', hi: '#D2A8FF', warn: '#F0883E' }, fonts: { display: 'IBM Plex Sans Arabic', body: 'IBM Plex Sans Arabic', num: MONO, mono: MONO },
@@ -79,7 +79,7 @@
       palette: { bg: '#FFE600', ink: '#000000', acc: '#FF3B00', mut: '#333333', paper: '#FFFFFF' }, fonts: { display: 'Lalezar', body: 'IBM Plex Sans Arabic', num: 'Inter' },
       post: { grain: 0, vignette: 0 }, surface: 'video', card: 'brutal', label: 'boxed', person: 'plain', needsCut: false, cues: ['hook', 'cta', 'hit'], blend: ['swiss', 'stickerToon'] },
     studio3D: { name: 'ستوديو منتج', desc: 'خلفية كريمية بإضاءة ناعمة، اسم بارز كأنه مجسّم مطفي، وتاق أسود صغير', families: ['calm', 'onetake'], personality: 'calm',
-      palette: { bg: '#EFE7DA', ink: '#1E1D1B', acc: '#D97757', mut: '#8A8276', hi: '#FFFFFF' }, fonts: { display: 'Cairo', body: 'IBM Plex Sans Arabic', num: 'Inter' },
+      palette: { bg: '#EFE7DA', ink: '#1E1D1B', acc: '#B23A48', mut: '#8A8276', hi: '#FFFFFF' }, fonts: { display: 'Cairo', body: 'IBM Plex Sans Arabic', num: 'Inter' },
       post: { grain: 0.02, vignette: 0.22 }, surface: 'studio', card: 'soft', label: 'extrude', person: 'plain', needsCut: true, cues: ['launch', 'tool', 'free', 'name'], blend: ['keynote', 'devCard'] },
     stickerToon: { name: 'ستيكر كرتوني', desc: 'باستيل وحدود سودة ثابتة السماكة، فقاعات وماسكوت ينط — مرح', families: ['punch'], personality: 'bouncy', fps: 12,
       palette: { bg: '#F7C6D9', ink: '#111111', acc: '#FF7A1A', mut: '#5A4A55', paper: '#FFFDF7', hi: '#CFE6FF' }, fonts: { display: 'Lalezar', body: 'IBM Plex Sans Arabic', num: 'Inter' },
@@ -89,7 +89,7 @@
       post: { grain: 0, vignette: 0.06 }, surface: 'devgrid', card: 'white', label: 'chip', person: 'plain', needsCut: true, cues: ['tool', 'skill', 'free', 'launch', 'fact'], blend: ['keynote', 'terminal', 'studio3D'] },
     // 🕵️ ستايل مسروق (35_moves.py steal) — نفس الصيغة + أرقام القص والكابشن والانتقالات المقاسة من الأصل. مثال: references/styles.md §6
     hairline: { name: 'خط شعرة', desc: 'كل شي خط رفيع واحد ونظيف: مجسّمات أيزومترك وواجهات ترتسم، ولون الهوية بس على الخط المهم — بلا تعبئة ولا توهج ولا ظل', families: ['calm', 'editorial'], personality: 'calm',
-      palette: { bg: '#F3F1EB', ink: '#16150F', acc: '#D97757', mut: 'rgba(22,21,15,.38)', hi: '#D97757', paper: '#F3F1EB' }, fonts: { display: 'Readex Pro', body: 'Readex Pro', num: 'Inter' },
+      palette: { bg: '#F3F1EB', ink: '#16150F', acc: '#3A5BD9', mut: 'rgba(22,21,15,.38)', hi: '#3A5BD9', paper: '#F3F1EB' }, fonts: { display: 'Readex Pro', body: 'Readex Pro', num: 'Inter' },
       post: { grain: 0, vignette: 0 }, surface: 'hairline', card: 'hairline', label: 'hairline', person: 'plain', needsCut: true, sigs: ['hlSolid', 'hlPlate', 'hlUI', 'hlGuide', 'hlDot'],
       cues: ['how', 'explain', 'parts', 'tech', 'app', 'calm', 'product'], blend: ['keynote', 'blueprint', 'swiss'] },
     floatPanels: { name: "ألواح عائمة", desc: "سماوي ناعم بدواير ضوء، كروت لقطات شاشة عائمة فوق الراس، والشخص مقصوص بلوح مدوّر تحت — كلمتين بخطين", families: ["editorial", "calm"], personality: "clean", palette: {"bg": "#B2CFF4", "ink": "#10141A", "acc": "#16815D", "mut": "#6C717F", "hi": "#F5D547", "paper": "#EDF1F6"}, fonts: {"display": "Readex Pro", "body": "IBM Plex Sans Arabic", "num": "Inter", "hand": "Aref Ruqaa"}, post: {"grain": 0, "vignette": 0.05}, surface: "clean", card: "soft", label: "clean", person: "plain", needsCut: true, density: "heavy", sigs: ["code", "tag"], cues: ["tool", "ai", "tech", "explain", "list"], blend: ["keynote", "terminal", "devCard"], moves: ["blurIn", "dipFade", "zoomWipe", "slideOver", "bentoCut", "terminalType"], cut: {"avgShot": 3.65, "medianShot": 3.79, "cutsPerMin": 15.6, "hook3s": 0, "pace": "هادي", "regularity": 0.46, "hardCuts": 15, "softTransitions": 3, "motionLabel": "ثابت", "beatSync": 0.39}, caption: {"pos": "middle", "size": "l", "box": "none", "anim": "pop", "words": 2, "color": "#10141A", "highlight": "كلمة بخط ثاني مائل (الرقعة) أو كلمة مضبّبة رمادية"}, transitions: ["غمضة بيضا (فريم أبيض) بين كل قسم وقسم — 24 dipFade", "زوم يدخل بالكرت ويقطع على اللي بعده (ZOOM THROUGH CUT) — 14 zoomWipe", "الكروت تطلع من تحت وتكبر بنعومة فوق الراس — 25 slideOver", "الكلمة الثانوية تدخل مضبّبة وتصفى — 2 blurIn", "الخلفية تتبدّل بين الأقسام: سماوي فاتح ← كحلي غامق ← أخضر بشبكة"], notes: ["الشخص دايماً تحت (ثلث الإطار) مقصوص داخل لوح بزوايا مدوّرة، والفوق كله للكروت", "ثلاث كروت طولية جنب بعض وتحت كل واحد كلمة بخط مائل كبير", "لقطات شاشة حقيقية (طرفية، جيت هب، ملفات) مو أيقونات", "كرت أرقام: ثلاث خانات برقم ضخم وتسمية صغيرة", "قصة كل 3.6 ث تقريباً بس الكروت تتحرك داخل اللقطة فالإحساس أسرع"], source: {"note": "مسروق بـsteal من ريل تعليمي (نوفمبر 2026) — مثال الصيغة"} },
@@ -167,7 +167,7 @@
       for (let i = 1; i < P.length && left > 0; i++) { const d = seg[i - 1]; if (d <= left) { X.lineTo(P[i][0], P[i][1]); left -= d; } else { const f = left / d; X.lineTo(lerp(P[i - 1][0], P[i][0], f), lerp(P[i - 1][1], P[i][1], f)); left = 0; } }
       if (o.closed && k >= 1) X.closePath(); X.lineWidth = o.w || 2.2; X.strokeStyle = o.color || '#000'; X.lineJoin = 'round'; X.lineCap = o.cap || 'round'; if (o.dash) X.setLineDash(o.dash); X.stroke(); X.restore(); };
     const fillPoly = (X, pts, col) => { X.save(); X.beginPath(); pts.forEach((q, i) => (i ? X.lineTo(q[0], q[1]) : X.moveTo(q[0], q[1]))); X.closePath(); X.fillStyle = col; X.fill(); X.restore(); };
-    const ink = (S, o) => ({ ink: o.ink || (S && S.P.ink) || '#16150F', mut: o.mut || (S && S.P.mut) || 'rgba(22,21,15,.38)', acc: o.acc || (S && S.P.acc) || '#D97757', bg: o.bg || (S && S.P.bg) || '#F3F1EB', w: o.lw || 2.2 });   // o.lw = سماكة الخط (o.w بالواجهة = عرضها)
+    const ink = (S, o) => ({ ink: o.ink || (S && S.P.ink) || '#16150F', mut: o.mut || (S && S.P.mut) || 'rgba(22,21,15,.38)', acc: o.acc || (S && S.P.acc) || '#3A5BD9', bg: o.bg || (S && S.P.bg) || '#F3F1EB', w: o.lw || 2.2 });   // o.lw = سماكة الخط (o.w بالواجهة = عرضها)
     /* مجسّم مدوّر: box = {x0,y0,x1,y1, z0=0, z1, r=14, b=6 (عمق الطيّة)} · o: {k (رسم الحد 0..1), crease (رسم الطيّة، افتراضي k بتأخير), hi (الحد بلون الهوية), fill=true (معتم)} */
     const solid = (X, P, box, o = {}, S) => { const c = ink(S, o), z0 = box.z0 || 0, z1 = box.z1 ?? 40, r = box.r ?? 14, b = box.b ?? 6;
       const foot = rrect(box.x0, box.y0, box.x1, box.y1, r), top = box.top ? rrect(box.top[0], box.top[1], box.top[2], box.top[3], r) : foot;

@@ -86,7 +86,7 @@
   function cp_glitch(t) {
     const d = O.dur, a = Math.sin(Math.PI * cl(t / d)), R = rng(Math.floor(t * 30) * 7 + 3);
     X.fillStyle = `rgba(20,20,20,${a * .75})`; X.fillRect(0, 0, W, H);
-    for (let i = 0; i < 22; i++) { const y = R() * H, h = 8 + R() * 120, x = (R() - .5) * 300, c = ['#D97757', '#F1ECE1', '#39C5CF', '#141414'][Math.floor(R() * 4)]; X.fillStyle = hexA(c, (.25 + R() * .6) * a); X.fillRect(x, y, W, h); }
+    for (let i = 0; i < 22; i++) { const y = R() * H, h = 8 + R() * 120, x = (R() - .5) * 300, c = [TH.acc, TH.cream, '#39C5CF', TH.bg][Math.floor(R() * 4)]; X.fillStyle = hexA(c, (.25 + R() * .6) * a); X.fillRect(x, y, W, h); }
     X.globalCompositeOperation = 'lighter'; X.fillStyle = hexA(TH.acc, .25 * a); X.fillRect(0, 0, W, H); X.globalCompositeOperation = 'source-over';
   }
 

@@ -9,6 +9,8 @@
   python directions.py add <مشروع> <فيديو> <اتجاه> [نسخة]    تسجيل فيديو انعمل خارج المحرك (دافنشي، كاب كت...)
 """
 import json, os, re, sys, time, tempfile
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'engine'))
+import brand as NVB
 KEEP = 10
 def ledger_path(): return os.environ.get('NV_LEDGER') or os.path.join(os.path.expanduser('~'), '.nalahmedy-video', 'style-ledger.json')
 
@@ -50,7 +52,6 @@ def resolve(name):
     if not k: raise SystemExit(f'❌ اتجاه غير معروف: {name}\nالمتاح: ' + '، '.join(DIRECTIONS))
     return k
 def slug(p): return re.sub(r'\s+', '-', str(p or '').strip().lower())
-OWNER = {'naif', 'nalahmedy', 'نايف', 'نايف-الأحمدي', 'نايف-الاحمدي'}
 
 def load():
     p = ledger_path()
@@ -98,16 +99,24 @@ def record(project, video, direction, variant=None, **meta):
     P['videos'].append({'video': video, 'date': time.strftime('%Y-%m-%d'), 'direction': k, 'variant': variant, 'composition': D['composition'], 'motion': D['motion'], 'rhythm': D['rhythm_ar'], 'transitions': D['trans'], 'info': D['info'], **meta})
     P['videos'] = P['videos'][-KEEP:]; save(d)
 
-def brand_for(project, brand):
-    """هوية كل مشروع مستقلة. هوية نايف لمشاريعه هو فقط، وهوية العميل تنحفظ له وترجع تلقائيًا."""
-    s = slug(project); own = s in OWNER or s.startswith(('naif-', 'nalahmedy-')); d = load(); P = d['projects'].get(s, {})
-    if s and not own and brand == 'naif': raise SystemExit(f'❌ المشروع «{project}» مو من مشاريع نايف، فما نطبق عليه هويته الشخصية.\nاكتب هوية العميل في brand (palette واسم) أو استخدم "neutral".')
+def brand_for(project, brand, start=None):
+    """هوية كل مشروع مستقلة. ترجع dict (هوية) أو 'neutral'. ما فيه هوية شخصية مدمجة."""
+    s = slug(project); d = load(); P = d['projects'].get(s, {})
     if isinstance(brand, dict):
         if s and P.get('brand') != brand: d['projects'].setdefault(s, {'videos': []})['brand'] = brand; save(d)
         return brand
-    if brand: return brand
-    if own: return 'naif'
-    return P.get('brand') or 'neutral'
+    want = str(brand or '').strip()
+    if want == 'neutral': return 'neutral'
+    if want.lower().endswith('.json'):
+        b = NVB.read(want)
+        if not b: raise SystemExit(f'❌ ملف الهوية ما فيه هوية: {want}')
+        return b
+    if not want and isinstance(P.get('brand'), dict): return P['brand']       # هوية العميل المحفوظة
+    found = NVB.find(start, project)
+    if found: return found
+    if want and want != 'auto':
+        raise SystemExit(f'❌ ما فيه ملف هوية يشمل المشروع «{project}».\nاكتب الهوية في brand (palette واسم)، أو ضع brand.json في مجلد المشروع، أو استخدم "neutral".')
+    return 'neutral'
 
 def main(a):
     if not a or a[0] == 'list':

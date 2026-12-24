@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Check the structure and counts of a publishing kit file. Reads text only."""
 import io
+import os
 import re
 import sys
+from pathlib import Path
 
-TELEGRAM = "https://t.me/+O4CHgjbB86o3MDg0"
-SOCIALS = ["youtube.com/@nalahmedy", "instagram.com/nalahmedy", "tiktok.com/@nalahmedy", "x.com/nalahmedy1"]
+sys.path.append(str(Path(__file__).resolve().parents[3] / "engine"))
+import brand as NVB
+
 MISSING_PHOTO = "أحتاج صورتك المرجعية"
 GENERIC_TAGS = {"#explore", "#fyp", "#foryou", "#viral", "#اكسبلور", "#ترند"}
 ARABIC_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
@@ -39,17 +42,19 @@ def check_titles(text, errors):
         errors.append("ترشيح العنوان الأفضل أو سببه غير موجود")
 
 
-def check_description(text, errors):
+def check_description(text, errors, profile=None):
     body = section(text, "الوصف")
     if body is None:
         errors.append("قسم «الوصف» غير موجود")
         return
-    if TELEGRAM not in body:
-        errors.append("رابط التيليجرام ناقص من الوصف")
-        return
-    errors.extend(f"حساب ناقص من الوصف: {s}" for s in SOCIALS if s not in body)
-    if any(s in body and body.index(s) < body.index(TELEGRAM) for s in SOCIALS):
-        errors.append("التيليجرام يجب أن يكون أول الحسابات")
+    pub = (profile or {}).get("publish") or {}
+    telegram, socials = pub.get("telegram"), pub.get("socials") or []
+    errors.extend(f"حساب ناقص من الوصف: {s}" for s in socials if s not in body)
+    if telegram:
+        if telegram not in body:
+            errors.append("رابط التيليجرام ناقص من الوصف")
+        elif any(s in body and body.index(s) < body.index(telegram) for s in socials):
+            errors.append("التيليجرام يجب أن يكون أول الحسابات")
 
 
 def check_tags(text, errors):
@@ -75,7 +80,7 @@ def check_short_platform(text, name, errors):
     errors.extend(f"{name}: هاشتاق عام {t}" for t in tags if t.lower() in GENERIC_TAGS)
 
 
-def check_prompt(text, ratio, size, errors):
+def check_prompt(text, ratio, size, errors, profile=None):
     body = section(text, f"برومبت {ratio}")
     if body is None:
         errors.append(f"برومبت {ratio} غير موجود")
@@ -84,7 +89,12 @@ def check_prompt(text, ratio, size, errors):
         return
     if size not in body:
         errors.append(f"برومبت {ratio}: الدقة {size} غير مذكورة")
-    for term in ("reference photo", "beard", "glasses", "#141414", "#D97757", "#F1ECE1", "safe"):
+    profile = profile or {}
+    person = (profile.get("publish") or {}).get("person_terms") or []
+    palette = profile.get("palette") or {}
+    required = ["safe"] + (["reference photo"] + person if person else [])
+    required += [palette[k] for k in ("bg", "acc", "ink") if palette.get(k)]
+    for term in required:
         if term.lower() not in body.lower():
             errors.append(f"برومبت {ratio}: «{term}» غير مذكور")
     if not re.search(r"[؀-ۿ]", re.sub(r"^[^`]*```", "", body, flags=re.S)):
@@ -213,24 +223,24 @@ def check_titles_audit(text, kit, no_thumbnail, errors):
             errors.append("عنوان السيو يجب أن يطابق عنوان البحث رقم 1")
 
 
-def check(text):
+def check(text, profile=None):
     first = text.lstrip("﻿").split("\n", 1)[0]
     m = re.match(r"<!-- kit: (vertical|horizontal)( no-thumbnail)? -->", first)
     if not m:
         return ["السطر الأول لا يحدد نوع الحزمة"]
     errors = []
     check_titles(text, errors)
-    check_description(text, errors)
+    check_description(text, errors, profile)
     check_tags(text, errors)
     if m.group(1) == "vertical":
         if section(text, "عنوان السيو") is None:
             errors.append("قسم «عنوان السيو» غير موجود")
         check_short_platform(text, "إنستقرام", errors)
         check_short_platform(text, "تيك توك", errors)
-        check_prompt(text, "9:16", "1080x1920", errors)
-        check_prompt(text, "3:4", "1080x1440", errors)
+        check_prompt(text, "9:16", "1080x1920", errors, profile)
+        check_prompt(text, "3:4", "1080x1440", errors, profile)
     elif not m.group(2):
-        check_prompt(text, "16:9", "3840x2160", errors)
+        check_prompt(text, "16:9", "3840x2160", errors, profile)
     check_titles_audit(text, m.group(1), bool(m.group(2)), errors)
     return errors
 
@@ -240,7 +250,9 @@ def main():
         sys.exit("usage: check_kit.py <kit.md>")
     out = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
     with open(sys.argv[1], encoding="utf-8") as f:
-        errors = check(f.read())
+        profile = NVB.find(os.path.dirname(os.path.abspath(sys.argv[1])))
+        errors = check(f.read(), profile)
+    print("الهوية المطبقة:", (profile or {}).get("name") or ("ملف هوية" if profile else "لا يوجد (فحص عام)"), file=out)
     for e in errors:
         print("❌", e, file=out)
     print("✅ البنية سليمة" if not errors else f"{len(errors)} ملاحظة", file=out)

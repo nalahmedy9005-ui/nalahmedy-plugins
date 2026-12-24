@@ -65,7 +65,7 @@ frames → MP4 (H.264) أو PNG بشفافية
 | Rapier | Apache-2.0 | مسموح |
 | puppeteer-core | Apache-2.0 | مسموح |
 | خطوط Cairo / IBM Plex Sans Arabic / Noto Kufi / Tajawal / Readex / Lalezar / Aref Ruqaa / Inter / Amiri | SIL OFL 1.1 | مسموح (التراخيص بـ`video-ad-editor/motion/fonts/LICENSES.txt`) |
-| KOMission-Black | **غير مشحون مع البلقن** | خط نايف الشخصي — يُقرأ من جهازه لو موجود، وإلا Cairo |
+| خط الهوية (`display_font`) | **غير مشحون مع البلقن** | يُقرأ من جهاز المستخدم لو موجود، وإلا Cairo |
 | FFmpeg | LGPL/GPL حسب النسخة | أداة خارجية يثبتها المستخدم؛ الفيديوهات الناتجة ملك صاحبها |
 | Google Chrome | مجاني | أداة خارجية |
 | الموسيقى والمؤثرات | مولّدة بالكود (audio.py) | بلا حقوق طرف ثالث |
@@ -79,7 +79,7 @@ frames → MP4 (H.264) أو PNG بشفافية
 إضافة **أسلوب** جديد: دالة بـ`mne/styles.js` ترجع `{setup, draw}` وتضاف لـ`STYLES`، وقاعدة بـ`RULES` و`STYLE_CUES` بـ`mne.py`.
 
 ## 7. تعديل الهوية البصرية
-`brand` بالـbrief: `"naif"` أو `"neutral"` أو كائن: `{"palette": {"bg","ink","acc","clay","hi","mut"}, "display_font": null, "grain": .03, "name": "اسمك", "handle": "@حسابك"}`. أو أضف هوية جديدة لـ`BRANDS` بـ`mne.py`. هوية نايف ما تنفرض على أحد.
+`brand` بالـbrief: فاضي (ملف الهوية، وإلا محايد) أو `"neutral"` أو مسار ملف `.json` أو كائن: `{"palette": {"bg","ink","acc","clay","hi","mut"}, "display_font": null, "grain": .03, "name": "اسمك", "handle": "@حسابك"}`. أو أضف هوية جديدة لـ`BRANDS` بـ`mne.py`. هوية نايف ما تنفرض على أحد.
 
 ## 8. معالجة الأخطاء
 - الرندر يكمل من وين وقف (الفريمات المحفوظة تنعاد استخدامها) — `--fresh` يجبر إعادة كل شي بعد تعديل المشاهد.
@@ -115,8 +115,8 @@ pip install numpy scipy faster-whisper
 export CHROME=/مسار/كروم                                  # لو ما انكتشف لحاله
 export NV_LEDGER=/مجلد/دائم/style-ledger.json             # السجل لازم ينحفظ بين التشغيلات، وإلا يتكرر الأسلوب
 python motion-engine/test_voice.py
-python motion-engine/mne.py voice صوت.wav --words كلمات.json -o out --project naif-shorts --video <اسم> --quality fast
+python motion-engine/mne.py voice صوت.wav --words كلمات.json -o out --project my-shorts --video <اسم> --quality fast
 ```
 - `--words`: توقيت جاهز `[{"w":"كلمة","s":0.1,"e":0.4}]` بالثواني من بداية ملف الصوت، ويغني عن تحميل نموذج التفريغ.
 - `NV_QA_MODEL=small|medium|none`: نموذج فحص الصوت النهائي. `none` يتخطاه بتحذير.
-- خط KOMission ما ينشحن مع البلقن: مرّره بـ`NV_FONT`، وإلا يستخدم المحرك خطه العربي الاحتياطي.
+- الخطوط التجارية ما تنشحن مع البلقن: مرّرها بـ`NV_FONT` أو ضعها في `~/.nalahmedy/fonts`، وإلا يستخدم المحرك Cairo.

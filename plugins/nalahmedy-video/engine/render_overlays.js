@@ -23,11 +23,11 @@ const angle = process.platform === 'win32' ? 'd3d11' : process.platform === 'dar
   const pg = await br.newPage(); pg.on('pageerror', e => console.error('[kit] ' + e.message)); pg.on('console', m => { if (m.type() === 'error') console.error('[kit] ' + m.text()); });
   await pg.setViewport({ width: W, height: H, deviceScaleFactor: 1 });
   await pg.goto(pathToFileURL(path.join(__dirname, 'kit', 'kit.html')).href, { waitUntil: 'load' });
-  await pg.addStyleTag({ content: require('./user_font.js').fontFace('T') });   // خط المستخدم، وإلا Cairo
+  await pg.addStyleTag({ content: require('./user_font.js').fontFace('T', require('./user_font.js').displayFont(path.dirname(path.resolve(process.argv[2])))) });   // خط المستخدم، وإلا Cairo
   fs.mkdirSync(outDir, { recursive: true });
   for (const o of J.overlays) {
     if (only && o.name !== only) continue;
-    const marks = await pg.evaluate(async o => await window.setup(o), { ...o, W, H, theme: J.theme });
+    const marks = await pg.evaluate(async o => await window.setup(o), { ...o, W, H, theme: { ...require('./brand.js').brand(path.dirname(path.resolve(jobsFile))), ...(J.theme || {}) } });
     const N = Math.round(o.dur * FPS);
     if (mode === 'stills') {
       for (const f of (o.stills || [.3, .6, .9])) { const d = await pg.evaluate(t => window.frame(t), Math.round(N * f) / FPS); fs.writeFileSync(path.join(outDir, `${o.name}_${Math.round(f * 100)}.png`), Buffer.from(d.split(',')[1], 'base64')); }

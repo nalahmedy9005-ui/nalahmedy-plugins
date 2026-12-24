@@ -37,3 +37,14 @@ python engine/nv.py check|stills|overlays|preview|capcut|resolve plan.json
 ## دعم الأنظمة والإعدادات
 
 لا يلزم كرت NVIDIA. جُرّبت الإضافة على Windows، ولم تُجرَّب بعد على macOS. التفاصيل والمتغيرات في [references/platform-support.md](references/platform-support.md).
+
+## هوية مشروعك
+ضع `brand.json` بمجلد المشروع (أو `~/.nalahmedy-video/brand.json` مع `"folders"` أو `"projects"`):
+
+```json
+{"palette": {"bg": "#101318", "ink": "#F4F6FA", "acc": "#4F8CFF", "clay": "#2F5FD0", "hi": "#9CC0FF", "mut": "#8A93A3"},
+ "display_font": "اسم ملف الخط", "name": "", "handle": "",
+ "publish": {"telegram": "", "socials": [], "person_terms": []}}
+```
+
+بدون ملف هوية يشتغل كل شيء بتصميم محايد. `python engine/brand.py --dir <المجلد>` يعرض الهوية المطبقة.

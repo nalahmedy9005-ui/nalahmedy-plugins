@@ -31,7 +31,7 @@ const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(3, 5, 7)
 key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 10;
 Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 0.5, far: 30 });
 scene.add(key);
-const rim = new THREE.DirectionalLight(new THREE.Color(C.rim || '#D97757'), 1.1); rim.position.set(-6, 3, -4); scene.add(rim);
+const rim = new THREE.DirectionalLight(new THREE.Color(C.rim || '#4F8CFF'), 1.1); rim.position.set(-6, 3, -4); scene.add(rim);
 scene.add(new THREE.AmbientLight(0xffffff, 0.25));
 if (C.shadow !== false) {                                // ظل ناعم على «أرض» شفافة ورا الشعارات
   const sh = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: C.shadowOpacity ?? 0.22 }));

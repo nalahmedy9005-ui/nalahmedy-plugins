@@ -24,7 +24,7 @@ const W=1080,H=1920;
     try{ return f.call(this,s,...a); }finally{ this.direction=d0; this.textAlign=al; } }; };
   ['fillText','strokeText','measureText'].forEach(wrap); })();
 /* ── الألوان والخط تجي من theme.json — لا تكتب لوناً ثابتاً هني ── */
-let BG='#F3EFEA',INK='#1F1F1D',ACC='#D97757',CLAY='#BD5D3A',MUT='#8A847A',FONT='Cairo',HANDLE='@handle';
+let BG='#F3EFEA',INK='#1F1F1D',ACC='#4F8CFF',CLAY='#2F5FD0',MUT='#8A847A',FONT='Cairo',HANDLE='@handle';
 let CARD_TOP=null, CARD_ZOOM=1;   /* studio.json ← cardTop (23_headcrop.py) · theme.json ← cardZoom */
 let FACE_ANCH=0.30;   /* أين يقع وجه المتحدث داخل كرت الفيديو: 0 = فوق · 1 = تحت (theme.json ← faceAnchor) */
 let GRID=true;        /* شبكة خفيفة بالخلفية (theme.json ← grid:false يوقفها) */

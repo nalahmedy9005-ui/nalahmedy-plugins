@@ -10,14 +10,14 @@ h2{margin:0 0 4px;font-size:19px;font-weight:800}
 .sub{color:#8A847A;font-size:13px;margin-bottom:16px}
 #tl{width:100%;margin:10px 0 4px}
 .row{display:flex;gap:8px;align-items:center;margin-bottom:14px}
-button{background:#D97757;color:#fff;border:0;border-radius:9px;padding:9px 16px;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer}
+button{background:#4F8CFF;color:#fff;border:0;border-radius:9px;padding:9px 16px;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer}
 button.alt{background:rgba(243,239,234,.10)}
-#tm{font-family:ui-monospace,monospace;font-size:14px;color:#D97757;min-width:120px}
+#tm{font-family:ui-monospace,monospace;font-size:14px;color:#4F8CFF;min-width:120px}
 .sc{display:block;width:100%;text-align:right;background:rgba(243,239,234,.05);border:1px solid rgba(243,239,234,.08);
  border-radius:11px;padding:9px 13px;margin-bottom:6px;color:#F3EFEA;font-family:inherit;font-size:14px;cursor:pointer}
-.sc:hover{background:rgba(217,119,87,.18)}
-.sc b{color:#D97757;font-family:ui-monospace,monospace;font-size:12px;margin-left:9px}
-.sc.on{background:rgba(217,119,87,.28);border-color:#D97757}
+.sc:hover{background:rgba(79,140,255,.18)}
+.sc b{color:#4F8CFF;font-family:ui-monospace,monospace;font-size:12px;margin-left:9px}
+.sc.on{background:rgba(79,140,255,.28);border-color:#4F8CFF}
 #LOGO,#VF{display:none}
 </style></head><body>
 <div id="stage"><div id="panel"><h2>استوديو الإعلان — كل مشهد ورسمه</h2><div class="sub">اسحب الشريط أو اضغط أي مشهد. كل إطار يُرسم الحين بنفس الكود اللي طلّع الفيديو.</div><input id="tl" type="range" min="0" max="1537" value="0"><div class="row"><button id="pl">تشغيل</button><button class="alt" id="bk">-1 ث</button><button class="alt" id="fw">+1 ث</button><span id="tm"></span></div><div id="list"></div></div><div id="left"><canvas id="cv" width="1080" height="1920"></canvas></div></div>
@@ -26,7 +26,7 @@ button.alt{background:rgba(243,239,234,.10)}
 const C=document.getElementById('cv'),X=C.getContext('2d');
 const LOGO=document.getElementById('LOGO'), VF=document.getElementById('VF');
 const W=1080,H=1920;
-let BG='#F3EFEA',INK='#1F1F1D',ACC='#D97757',CLAY='#BD5D3A',MUT='#8A847A',FONT='Cairo',HANDLE='@handle';
+let BG='#F3EFEA',INK='#1F1F1D',ACC='#4F8CFF',CLAY='#2F5FD0',MUT='#8A847A',FONT='Cairo',HANDLE='@handle';
 let CAPS=[],VEND=0,OUTRO=0,DUR=0;
 function init(d){
   CAPS=d.cards;VEND=d.total;OUTRO=d.outro;DUR=VEND+OUTRO;
