@@ -31,3 +31,11 @@ jobs:
         run: python motion-engine/test_colors.py
       - name: voice tests
         run: python motion-engine/test_voice.py
+      - name: render video and cover
+        run: python motion-engine/ci_smoke.py ci_out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-output
+          path: |
+            plugins/nalahmedy-video/ci_out/cover
+            plugins/nalahmedy-video/ci_out/video/export

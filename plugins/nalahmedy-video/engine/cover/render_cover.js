@@ -22,7 +22,7 @@ const url = f => f ? pathToFileURL(path.resolve(path.dirname(process.argv[2]), f
   const OUT = path.resolve(path.dirname(path.resolve(process.argv[2])), S.out);   // النسبي من مجلد spec مثل cover.py
   fs.mkdirSync(OUT, { recursive: true });
   for (const c of S.covers) {
-    const spec = { ...c, person: url(c.person), card: c.card ? { ...c.card, image: url(c.card.image) } : null, theme: { ...require('../brand.js').brand(path.dirname(path.resolve(process.argv[2]))), ...(S.theme || {}) } };
+    const spec = { ...c, support: !!(SF && fs.existsSync(SF)), person: url(c.person), card: c.card ? { ...c.card, image: url(c.card.image) } : null, theme: { ...require('../brand.js').brand(path.dirname(path.resolve(process.argv[2]))), ...(S.theme || {}) } };
     const d = await pg.evaluate(async s => await window.render(s), spec);
     const f = path.join(OUT, c.file); fs.writeFileSync(f, Buffer.from(d.split(',')[1], 'base64')); console.log('✓', c.file);
   }

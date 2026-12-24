@@ -4,7 +4,7 @@
   python setup_check.py             فحص فقط، ويطبع أمر التثبيت لكل ناقص
   python setup_check.py --install   يثبت المكتبات (ما يثبت برامج النظام، يطبع أوامرها لك)
 """
-import importlib.util, os, shutil, subprocess, sys
+import importlib.util, os, shutil, site, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -35,7 +35,7 @@ def chrome_runs(path):
     if not has_puppeteer():
         return True   # نعيد الفحص بعد تثبيت puppeteer-core
     base = ROOT if (ROOT / 'node_modules' / 'puppeteer-core').is_dir() else ROOT / 'engine'
-    js = ("require(process.argv[1]).launch({executablePath:process.argv[2],headless:true,args:['--no-sandbox'],timeout:30000})"
+    js = ("require(process.argv[1]).launch({executablePath:process.argv[2],headless:true,args:process.getuid&&process.getuid()===0?['--no-sandbox']:[],timeout:30000})"
           ".then(b=>b.close()).then(()=>process.exit(0),e=>{console.error(e.message);process.exit(1)})")
     try:
         return subprocess.run(['node', '-e', js, str(base / 'node_modules' / 'puppeteer-core'), path], capture_output=True, timeout=60).returncode == 0
@@ -43,6 +43,8 @@ def chrome_runs(path):
         return False
 
 def missing_modules():
+    if site.ENABLE_USER_SITE and os.path.isdir(site.getusersitepackages()):
+        site.addsitedir(site.getusersitepackages())   # مجلد --user قد ينشأ بعد تشغيل هذا الفحص
     importlib.invalidate_caches()
     return [pkg for mod, pkg in MODULES.items() if importlib.util.find_spec(mod) is None]
 

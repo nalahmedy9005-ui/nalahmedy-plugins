@@ -1,0 +1,35 @@
+# تثبيت لينكس من الصفر داخل حاوية ubuntu أساسية، بأوامر README.
+name: linux-install
+on:
+  workflow_dispatch:
+  push:
+    branches: ['dev/**']
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    container: ubuntu:24.04
+    timeout-minutes: 30
+    env:
+      PYTHONIOENCODING: utf-8
+      NV_BRAND_FILE: none
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: README packages
+        run: |
+          apt update
+          apt install -y git python3 python3-pip ffmpeg nodejs npm fonts-noto-color-emoji wget
+          wget https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+          apt install -y ./google-chrome-stable_current_amd64.deb
+      - uses: actions/checkout@v4
+      - name: setup --install
+        working-directory: plugins/nalahmedy-video
+        run: python3 setup_check.py --install
+      - name: tests, video and cover
+        working-directory: plugins/nalahmedy-video
+        run: |
+          python3 setup_check.py
+          python3 motion-engine/test_colors.py
+          python3 motion-engine/test_voice.py
+          python3 motion-engine/ci_smoke.py ci_out

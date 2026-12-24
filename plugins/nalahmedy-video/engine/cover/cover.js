@@ -6,6 +6,7 @@ const cv = document.getElementById('c'), X = cv.getContext('2d');
 let TH = { acc: '#4F8CFF', bg: '#101318', cream: '#F4F6FA' }, W = 1080, H = 1920;
 const EMOJI = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
 const font = (f, s, w = 700) => `${w} ${s}px ${f}, C`;
+let SUP = 'T';                                                // خط الشريحة وتعليق الصورة: المساند لو الهوية حددته
 const hexA = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
 function rrect(x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); X.beginPath(); X.moveTo(x + r, y); X.arcTo(x + w, y, x + w, y + h, r); X.arcTo(x + w, y + h, x, y + h, r); X.arcTo(x, y + h, x, y, r); X.arcTo(x, y, x + w, y, r); X.closePath(); }
 const load = src => new Promise(r => { if (!src) return r(null); const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
@@ -14,14 +15,14 @@ const load = src => new Promise(r => { if (!src) return r(null); const i = new I
 function ink(w) { X.textAlign = 'right'; X.direction = 'rtl'; const m = X.measureText(w); return { L: Math.max(0, m.actualBoundingBoxLeft), R: Math.max(0, m.actualBoundingBoxRight), A: m.actualBoundingBoxAscent, D: m.actualBoundingBoxDescent }; }
 function lineW(s, size, f = 'T') { X.font = font(f, size); const ws = s.split(' '); return ws.reduce((a, w) => { const k = ink(w); return a + k.L + k.R; }, 0) + size * .28 * (ws.length - 1); }
 function drawLine(s, cx, y, size, color, opt = {}) {
-  X.save(); X.font = font('T', size); X.textBaseline = 'middle'; X.direction = 'rtl'; X.textAlign = 'right'; X.fillStyle = color;
+  const f = opt.f || 'T'; X.save(); X.font = font(f, size); X.textBaseline = 'middle'; X.direction = 'rtl'; X.textAlign = 'right'; X.fillStyle = color;
   if (opt.shadow) { X.shadowColor = opt.shadow; X.shadowBlur = size * .25; X.shadowOffsetY = size * .06; }
-  const tw = lineW(s, size); let r = cx + tw / 2;
+  const tw = lineW(s, size, f); let r = cx + tw / 2;
   for (const w of s.split(' ')) { const k = ink(w), x = r - k.R; if (opt.emph && opt.emph.includes(w)) { X.fillStyle = TH.acc; } else X.fillStyle = color; X.fillText(w, x, y); r = x - k.L - size * .28; }
   X.restore(); return tw;
 }
 /* يكبّر الخط لين يعبّي العرض المسموح (وينزل لسطرين لو لازم) */
-function fit(s, maxW, maxSize, minSize = 40) { let size = maxSize; while (size > minSize && lineW(s, size) > maxW) size -= 2; return size; }
+function fit(s, maxW, maxSize, minSize = 40, f = 'T') { let size = maxSize; while (size > minSize && lineW(s, size, f) > maxW) size -= 2; return size; }
 function wrap2(s, maxW, maxSize) {
   const one = fit(s, maxW, maxSize); if (one >= maxSize * .72 || !s.includes(' ')) return [[s], one];
   const ws = s.split(' '); let best = null;
@@ -58,16 +59,19 @@ function card(img, caption, cx, cy, w, rot = -.06, withBadge = true) {   // صو
   X.save(); X.translate(cx, cy); X.rotate(rot); X.shadowColor = 'rgba(0,0,0,.5)'; X.shadowBlur = w * .08; X.shadowOffsetY = w * .03;
   X.fillStyle = TH.cream; rrect(-w / 2, -h / 2, w, h, w * .03); X.fill(); X.shadowColor = 'transparent';
   if (img) { X.save(); rrect(-w * .46, -h / 2 + w * .04, w * .92, ih, w * .02); X.clip(); X.drawImage(img, -w * .46, -h / 2 + w * .04, w * .92, ih); X.restore(); }
-  if (caption) drawLine(caption, 0, -h / 2 + w * .04 + ih + w * .1, fit(caption, w * .85, w * .085, 20), TH.bg);
+  if (caption) drawLine(caption, 0, -h / 2 + w * .04 + ih + w * .1, fit(caption, w * .85, w * .085, 20, SUP), TH.bg, { f: SUP });
   X.restore();
   if (withBadge) badge(cx + w * .46, cy - h / 2 + w * .02, w * .2);
   return h;
 }
 function chip(c, cx, cy, size) {
-  X.font = font('T', size); const tw = lineW(c.text, size), ew = c.emoji ? size * 1.15 : 0, w = tw + ew + size * .9, h = size * 1.55;
+  const width = () => lineW(c.text, size, SUP) + (c.emoji ? size * 1.15 : 0) + size * .9;
+  while (size > 20 && width() > W * .92) size -= 2;            // النص الطويل يصغر بدل ما ينقص
+  const ew = c.emoji ? size * 1.15 : 0, w = width(), h = size * 1.55;
+  cx = Math.min(Math.max(cx, w / 2 + W * .03), W - w / 2 - W * .03);   // ويبقى داخل الإطار
   X.save(); X.translate(cx, cy); X.rotate(-.03); X.shadowColor = 'rgba(0,0,0,.4)'; X.shadowBlur = size * .4; X.fillStyle = TH.cream; rrect(-w / 2, -h / 2, w, h, size * .2); X.fill(); X.restore();
   X.save(); X.translate(cx, cy); X.rotate(-.03);
-  drawLine(c.text, -ew / 2 + size * .05, size * .05, size, TH.bg, { emph: c.emph ? c.emph.split(' ') : [] });
+  drawLine(c.text, -ew / 2 + size * .05, size * .05, size, TH.bg, { emph: c.emph ? c.emph.split(' ') : [], f: SUP });
   if (c.emoji) { X.font = `${size}px ${EMOJI}`; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText(c.emoji, w / 2 - size * .75, size * .02); }
   X.restore(); return w;
 }
@@ -132,6 +136,7 @@ async function layoutYT(S, IMG) {                            // ثمبنيل 16:
 
 window.render = async S => {
   if (S.theme) TH = Object.assign({}, TH, S.theme);
+  SUP = S.support ? 'C' : 'T';
   [W, H] = S.fmt === '9x16' ? [1080, 1920] : S.fmt === '3x4' ? [1080, 1440] : [1920, 1080];
   cv.width = W; cv.height = H;
   for (const f of [font('T', 60), font('C', 60, 700)]) { try { await document.fonts.load(f); } catch (e) { } }
