@@ -40,7 +40,8 @@ def jsave(p, o): os.makedirs(os.path.dirname(os.path.abspath(p)), exist_ok=True)
 
 # ═══════════════════ 1. اكتشاف الجهاز (حقيقي، بالاختبار مو بالافتراض) ═══════════════════
 def find_chrome():
-    if os.environ.get('CHROME') and os.path.exists(os.environ['CHROME']): return os.environ['CHROME']
+    for v in ('CHROME_PATH', 'CHROME'):
+        if os.environ.get(v) and os.path.exists(os.environ[v]): return os.environ[v]
     c = [r'C:\Program Files\Google\Chrome\Application\chrome.exe', r'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe',
          os.path.expanduser(r'~\AppData\Local\Google\Chrome\Application\chrome.exe'), r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe',
          '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/opt/pw-browsers/chromium']
@@ -292,6 +293,8 @@ def finish_project(brief, out, plan, t, quality, qwhy, vd, hw, aspect, W, H, pla
         f = next((c for c in cand if c and os.path.isfile(c)), None)
         if f:
             fn = slot + os.path.splitext(f)[1].lower(); os.makedirs(os.path.join(out, 'fonts'), exist_ok=True); shutil.copy(f, os.path.join(out, 'fonts', fn))
+            with open(f, 'rb') as h: head = h.read(1024)
+            if b'fvar' in head: weight = '100 1000'   # خط متغير: نسجل كل الأوزان
             extra.append({'family': family, 'file': 'fonts/' + fn, 'weight': weight}); fonts[slot] = family
         else: say(f'⚠ خط {ar} «{name}» غير موجود على هذا الجهاز، أستخدم الافتراضي')
     images = {}

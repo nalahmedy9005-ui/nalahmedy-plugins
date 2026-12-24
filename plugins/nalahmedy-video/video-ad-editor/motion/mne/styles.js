@@ -15,6 +15,7 @@ const lum = h => { const c = rgbOf(h); return c ? .2126 * c[0] + .7152 * c[1] + 
 const lightC = P => lum(P.ink) >= lum(P.bg) ? P.ink : P.bg;
 const darkC = P => lum(P.ink) >= lum(P.bg) ? P.bg : P.ink;
 const mix = (a, b, k) => { const x = rgbOf(a), y = rgbOf(b); return x && y ? '#' + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join('') : a; };
+const onC = (P, c) => lum(c) > 140 ? darkC(P) : lightC(P);
 function F(ctx, p = {}) {
   const W = ctx.W, H = ctx.H, u = Math.min(W, H) / 1080, por = H > W * 1.15, land = W > H * 1.15;
   const sf = (ctx.project.mne && ctx.project.mne.safe) || { top: .08, bottom: .16, left: .06, right: .06 };
@@ -79,7 +80,7 @@ function collage(p) {
     this.L = L;
   }, draw(t, lt, ctx) {
     const X = ctx.X, L = this.L, { W, H, u, P } = L, dur = L.dur;
-    if (!transparent(ctx)) { X.fillStyle = '#2A2420'; X.fillRect(0, 0, W, H); for (let i = 0; i < 60; i++) { const r = PM.rng(i + 3); X.fillStyle = `rgba(0,0,0,${.05 + r() * .08})`; X.beginPath(); X.arc(r() * W, r() * H, 40 + r() * 160, 0, 7); X.fill(); } }
+    if (!transparent(ctx)) { X.fillStyle = mix(P.bg, P.ink, .08); X.fillRect(0, 0, W, H); for (let i = 0; i < 60; i++) { const r = PM.rng(i + 3); X.fillStyle = `rgba(0,0,0,${.05 + r() * .08})`; X.beginPath(); X.arc(r() * W, r() * H, 40 + r() * 160, 0, 7); X.fill(); } }
     // كاميرا تتنقّل بين القصاصات
     const it = this.items, cx = i => (it[i].x - .5) * W, cy = i => (it[i].y - .5) * H;
     // بالعرضي: زوم وانزياح أهدى حتى يبقى عنوان الصحيفة كامل داخل الإطار
@@ -94,24 +95,24 @@ function collage(p) {
       if (lt < o.at - .2) return;
       X.save(); PM.apply(X, tr, x + w / 2, y + h / 2);
       PM.softShadow(X, 40 * u, 22 * u, .55); PM.tornRect(X, x, y, w, h, o.seed, 10 * u);
-      X.fillStyle = o.kind === 'news' ? '#EDE6D6' : o.kind === 'note' ? '#F6D365' : lightC(P); X.fill(); PM.noShadow(X);
+      X.fillStyle = o.kind === 'news' ? mix(lightC(P), P.hi, .08) : o.kind === 'note' ? mix(P.hi, lightC(P), .3) : lightC(P); X.fill(); PM.noShadow(X);
       X.save(); PM.tornRect(X, x, y, w, h, o.seed, 10 * u); X.clip();
       if (o.kind === 'news') {               // صحيفة: ترويسة + عنوان + أعمدة رمادية (نص وهمي غير مقروء، مو أخبار مختلقة)
-        X.fillStyle = '#1B1A17'; X.fillRect(x + w * .06, y + h * .155, w * .88, 4 * u);
-        ctx.text(X, p.masthead || 'الجريدة', x + w / 2, y + h * .06 + 6 * u, { family: 'kufi', weight: 900, size: h * .07, color: '#1B1A17', baseline: 'top' });
+        X.fillStyle = darkC(P); X.fillRect(x + w * .06, y + h * .155, w * .88, 4 * u);
+        ctx.text(X, p.masthead || 'الجريدة', x + w / 2, y + h * .06 + 6 * u, { family: 'kufi', weight: 900, size: h * .07, color: darkC(P), baseline: 'top' });
         const hs = Math.min(h * .14, fitSize(ctx, X, p.headline || 'عنوان', 'display', 900, w * .86, h * .14));
         headline(ctx, X, p.headline || 'عنوان الخبر', x + w / 2, y + h * .36, { size: hs, color: darkC(ctx.P), at: o.at + .5, lt, maxWidth: w * .88, emph: p.emph || [] });
-        for (let c = 0; c < 3; c++) for (let l = 0; l < 7; l++) { X.fillStyle = 'rgba(30,28,25,.28)'; X.fillRect(x + w * (.07 + c * .3), y + h * (.56 + l * .055), w * (.26 - (l === 6 ? .1 : 0)), h * .022); }
+        for (let c = 0; c < 3; c++) for (let l = 0; l < 7; l++) { X.fillStyle = PM.withAlpha(darkC(P), .28); X.fillRect(x + w * (.07 + c * .3), y + h * (.56 + l * .055), w * (.26 - (l === 6 ? .1 : 0)), h * .022); }
       } else if (o.kind === 'photo') {       // صورة مولّدة برمجياً (بلا صور أشخاص)
-        const g = X.createLinearGradient(x, y, x, y + h); g.addColorStop(0, '#3B6E8F'); g.addColorStop(1, '#E8A283'); X.fillStyle = g; X.fillRect(x + w * .05, y + h * .07, w * .9, h * .7);
-        X.fillStyle = '#1B2A33'; X.beginPath(); X.moveTo(x + w * .05, y + h * .77); for (let k = 0; k <= 10; k++) X.lineTo(x + w * (.05 + k * .09), y + h * (.45 + .18 * Math.abs(Math.sin(k * 1.7)))); X.lineTo(x + w * .95, y + h * .77); X.fill();
-        ctx.text(X, p.caption || '', x + w / 2, y + h * .9, { family: 'body', weight: 700, size: h * .08, color: '#1B1A17' });
+        const g = X.createLinearGradient(x, y, x, y + h); g.addColorStop(0, mix(P.clay, lightC(P), .15)); g.addColorStop(1, P.hi); X.fillStyle = g; X.fillRect(x + w * .05, y + h * .07, w * .9, h * .7);
+        X.fillStyle = mix(P.clay, darkC(P), .7); X.beginPath(); X.moveTo(x + w * .05, y + h * .77); for (let k = 0; k <= 10; k++) X.lineTo(x + w * (.05 + k * .09), y + h * (.45 + .18 * Math.abs(Math.sin(k * 1.7)))); X.lineTo(x + w * .95, y + h * .77); X.fill();
+        ctx.text(X, p.caption || '', x + w / 2, y + h * .9, { family: 'body', weight: 700, size: h * .08, color: darkC(P) });
       } else {
-        ctx.text(X, p.note || '', x + w / 2, y + h * .55, { family: 'display', weight: 900, size: Math.min(h * .2, fitSize(ctx, X, p.note || '', 'display', 900, w * .8, h * .2)), color: '#1B1A17' });
+        ctx.text(X, p.note || '', x + w / 2, y + h * .55, { family: 'display', weight: 900, size: Math.min(h * .2, fitSize(ctx, X, p.note || '', 'display', 900, w * .8, h * .2)), color: darkC(P) });
       }
       X.restore();
       // شريط لاصق
-      X.save(); X.translate(x + w * .5, y + 4 * u); X.rotate(-.06 + i * .05); X.fillStyle = 'rgba(241,236,225,.62)'; X.fillRect(-w * .12, -14 * u, w * .24, 28 * u); X.restore();
+      X.save(); X.translate(x + w * .5, y + 4 * u); X.rotate(-.06 + i * .05); X.fillStyle = PM.withAlpha(lightC(P), .62); X.fillRect(-w * .12, -14 * u, w * .24, 28 * u); X.restore();
       X.restore();
     });
     // تحديد بالقلم حول العنوان
@@ -130,7 +131,7 @@ function collage(p) {
         X.beginPath(); X.moveTo(side < 0 ? -10 : W + 10, -10);
         for (let yy = -10; yy <= H + 10; yy += 24) X.lineTo(W / 2 + (r() - .5) * 46 * u, yy);
         X.lineTo(side < 0 ? -10 : W + 10, H + 10); X.closePath();
-        PM.softShadow(X, 30, 0, .6); X.fillStyle = '#E9E2D2'; X.fill(); PM.noShadow(X);
+        PM.softShadow(X, 30, 0, .6); X.fillStyle = mix(lightC(P), darkC(P), .06); X.fill(); PM.noShadow(X);
         X.restore();
       }
     }
@@ -145,16 +146,16 @@ function three3d(p) {
     const st = this.st = ctx.stage3D({ fov: L.por ? 38 : 30, camera: [0, 0.5, 11], env: 'room', tone: 'agx', exposure: p.exposure ?? 1, bloom: { strength: p.bloom ?? (cin ? .5 : .35), radius: .5, threshold: 1.35 } });
     const root = this.root = new THREE.Group(); root.scale.setScalar(p.scale3d || 1); root.position.set(...(p.offset3d || [0, .55, 0])); st.scene.add(root); const add = o => (root.add(o), o);
     st.renderer.shadowMap.enabled = true; st.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    const key = new THREE.DirectionalLight('#FFE9D6', 2.4); key.position.set(4, 7, 5); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 6; st.add(key);
+    const key = new THREE.DirectionalLight('#FFE9D6', 2.4); key.position.set(4, 7, 5); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 6; st.add(key); // fixed-color
     const rim = new THREE.PointLight(L.P.acc, 40, 20); rim.position.set(-4, 2, -3); st.add(rim); this.rim = rim;
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: .35 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -2.2; floor.receiveShadow = true; st.add(floor);
-    const glass = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: .08, transmission: 1, thickness: .7, ior: 1.4, clearcoat: 1, envMapIntensity: .55, attenuationColor: new THREE.Color(L.P.acc), attenuationDistance: 3 });
+    const glass = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: .08, transmission: 1, thickness: .7, ior: 1.4, clearcoat: 1, envMapIntensity: .55, attenuationColor: new THREE.Color(L.P.acc), attenuationDistance: 3 }); // fixed-color
     const metal = new THREE.MeshPhysicalMaterial({ color: L.P.acc, metalness: 1, roughness: .22, envMapIntensity: 1.1, clearcoat: .6 });
     const core = this.core = new THREE.Mesh(new THREE.TorusKnotGeometry(.78, .25, 220, 32), metal); core.castShadow = true; add(core);
     const shell = this.shell = new THREE.Mesh(new ctx.RoundedBoxGeometry(2.3, 2.3, 2.3, 8, .4), glass); add(shell);
     // أيقونات تقنية تدور حوله
     this.icons = (p.icons || ['AI', '3D', 'FX', '60']).map((s, i) => {
-      const g = new THREE.Group(), b = new THREE.Mesh(new ctx.RoundedBoxGeometry(.9, .9, .22, 4, .16), new THREE.MeshPhysicalMaterial({ color: i % 2 ? '#2A2A2A' : L.P.acc, metalness: .3, roughness: .35, clearcoat: 1 }));
+      const g = new THREE.Group(), b = new THREE.Mesh(new ctx.RoundedBoxGeometry(.9, .9, .22, 4, .16), new THREE.MeshPhysicalMaterial({ color: i % 2 ? mix(L.P.bg, L.P.ink, .14) : L.P.acc, metalness: .3, roughness: .35, clearcoat: 1 }));
       b.castShadow = true; g.add(b); const tp = ctx.textPlane(s, { family: 'num', weight: 900, size: 120, height: .42, color: i % 2 ? L.P.acc : darkC(L.P) }); tp.position.z = .12; g.add(tp); add(g); return g;
     });
     if (p.title) { const tt = this.logo = ctx.extrudedText(p.title, { family: /[a-z]/i.test(p.title) ? 'num' : 'display', weight: 900, size: 220, height: p.titleH || (L.por ? .9 : .95), depth: .3, color: L.P.ink, sideColor: L.P.acc }); tt.position.set(0, p.titleY ?? (L.por ? -2.55 : -1.95), 1.2); st.add(tt); }
@@ -231,19 +232,19 @@ function ui(p) {
     const enter = EASE.expoOut(prog(lt, 0, .9));
     X.save(); PM.applyCam(X, cam, W, H); X.translate(0, (1 - enter) * H * .3); X.globalAlpha = enter;
     // الجهاز
-    PM.softShadow(X, 60 * u, 30 * u, .6); PM.rrect(X, dx - 14 * u, dy - 14 * u, dw + 28 * u, dh + 28 * u, phone ? 70 * u : 26 * u); X.fillStyle = '#0B0B0B'; X.fill(); PM.noShadow(X);
-    X.strokeStyle = '#3A3A3A'; X.lineWidth = 3 * u; X.stroke();
+    PM.softShadow(X, 60 * u, 30 * u, .6); PM.rrect(X, dx - 14 * u, dy - 14 * u, dw + 28 * u, dh + 28 * u, phone ? 70 * u : 26 * u); X.fillStyle = '#0B0B0B'; X.fill(); PM.noShadow(X); // fixed-color
+    X.strokeStyle = '#3A3A3A'; X.lineWidth = 3 * u; X.stroke(); // fixed-color
     X.save(); PM.rrect(X, dx, dy, dw, dh, phone ? 56 * u : 14 * u); X.clip();
     const img = p.shot && ctx.img(p.shot);
     if (img) X.drawImage(img, dx, dy, dw, dh);          // لقطة حقيقية لو متوفرة
     else {                                             // واجهة توضيحية (تطبيق وهمي معلن)
-      X.fillStyle = '#1C1C1E'; X.fillRect(dx, dy, dw, dh);
-      X.fillStyle = '#26262A'; X.fillRect(dx, dy, dw, dh * .1);
+      X.fillStyle = mix(P.bg, P.ink, .05); X.fillRect(dx, dy, dw, dh);
+      X.fillStyle = mix(P.bg, P.ink, .09); X.fillRect(dx, dy, dw, dh * .1);
       ctx.text(X, p.appName || 'تطبيق تجريبي', dx + dw / 2, dy + dh * .068, { family: 'body', weight: 700, size: dh * .032, color: P.ink });
       const rows = p.rows || ['مشروع جديد', 'الإعدادات', 'القوالب', 'التصدير'];
       rows.forEach((r, i) => { const k = EASE.expoOut(prog(lt, .5 + i * .08, 1 + i * .08)), y = dy + dh * (.15 + i * .135);
-        X.save(); X.globalAlpha *= k; X.translate((1 - k) * 60 * u, 0); PM.rrect(X, dx + dw * .06, y, dw * .88, dh * .11, 18 * u); X.fillStyle = '#2C2C30'; X.fill();
-        X.fillStyle = i === 0 ? P.acc : '#55555C'; X.beginPath(); X.arc(dx + dw * .84, y + dh * .055, dh * .025, 0, 7); X.fill();
+        X.save(); X.globalAlpha *= k; X.translate((1 - k) * 60 * u, 0); PM.rrect(X, dx + dw * .06, y, dw * .88, dh * .11, 18 * u); X.fillStyle = mix(P.bg, P.ink, .12); X.fill();
+        X.fillStyle = i === 0 ? P.acc : mix(P.bg, P.ink, .3); X.beginPath(); X.arc(dx + dw * .84, y + dh * .055, dh * .025, 0, 7); X.fill();
         ctx.text(X, r, dx + dw * .76, y + dh * .068, { family: 'body', weight: 700, size: dh * .03, color: P.ink, align: 'right' }); X.restore(); });
       // الزر يُضغط
       const press = 1 - .06 * Math.sin(clamp(prog(lt, clickAt, clickAt + .22)) * Math.PI);
@@ -252,7 +253,7 @@ function ui(p) {
       // قائمة تنفتح بعد النقر
       const mk = EASE.expoOut(prog(lt, clickAt + .2, clickAt + .7)), menu = p.menu || ['فيديو 9:16', 'فيديو 16:9', 'خلفية شفافة'];
       if (mk > 0) { const mh = dh * .07 * menu.length + dh * .02, mx = btn.x, my = btn.y - mh - dh * .02;
-        X.save(); X.globalAlpha *= mk; X.translate(0, (1 - mk) * 40 * u); PM.softShadow(X, 30, 12, .5); PM.rrect(X, mx, my, btn.w, mh, 22 * u); X.fillStyle = '#323236'; X.fill(); PM.noShadow(X);
+        X.save(); X.globalAlpha *= mk; X.translate(0, (1 - mk) * 40 * u); PM.softShadow(X, 30, 12, .5); PM.rrect(X, mx, my, btn.w, mh, 22 * u); X.fillStyle = mix(P.bg, P.ink, .16); X.fill(); PM.noShadow(X);
         menu.forEach((m, i) => { const k = EASE.out(prog(lt, clickAt + .35 + i * .07, clickAt + .7 + i * .07)); ctx.text(X, m, mx + btn.w * .9, my + dh * (.055 + i * .07), { family: 'body', weight: 700, size: dh * .028, color: i === 1 ? P.acc : P.ink, align: 'right', alpha: k }); });
         X.restore(); }
     }
@@ -263,11 +264,11 @@ function ui(p) {
     const mx = lerp(path[seg][0], path[seg + 1][0], sk), my = lerp(path[seg][1], path[seg + 1][1], sk) + Math.sin(ck * Math.PI) * -30 * u;
     const rp = prog(lt, clickAt, clickAt + .6); if (rp > 0 && rp < 1) { X.strokeStyle = PM.withAlpha(P.acc, 1 - rp); X.lineWidth = 6 * u; X.beginPath(); X.arc(mx, my, 20 * u + rp * 90 * u, 0, 7); X.stroke(); }
     X.save(); X.translate(mx, my); const cs = 1 - .15 * Math.sin(clamp(prog(lt, clickAt, clickAt + .2)) * Math.PI); X.scale(cs * 1.4 * u, cs * 1.4 * u);
-    X.beginPath(); X.moveTo(0, 0); X.lineTo(0, 34); X.lineTo(9, 26); X.lineTo(16, 40); X.lineTo(22, 37); X.lineTo(15, 23); X.lineTo(27, 23); X.closePath(); X.fillStyle = '#fff'; X.fill(); X.strokeStyle = '#000'; X.lineWidth = 2; X.stroke(); X.restore();
+    X.beginPath(); X.moveTo(0, 0); X.lineTo(0, 34); X.lineTo(9, 26); X.lineTo(16, 40); X.lineTo(22, 37); X.lineTo(15, 23); X.lineTo(27, 23); X.closePath(); X.fillStyle = '#fff'; X.fill(); X.strokeStyle = '#000'; X.lineWidth = 2; X.stroke(); X.restore(); // fixed-color
     X.restore();
     // إبراز الميزة
     const hk = prog(lt, 2.6, 3.2); if (hk > 0) chip(ctx, X, p.feature || 'ميزة جديدة', W / 2, S.y + S.h * (phone ? .03 : .04), { size: 44 * u, k: PM.springAt(lt, 2.6, 'pop') });
-    if (!p.shot) ctx.text(X, 'واجهة توضيحية', W / 2, S.y + S.h - 6 * u, { family: 'body', weight: 400, size: 24 * u, color: P.mut || '#8C857B' });
+    if (!p.shot) ctx.text(X, 'واجهة توضيحية', W / 2, S.y + S.h - 6 * u, { family: 'body', weight: 400, size: 24 * u, color: P.mut });
   } };
 }
 
@@ -283,15 +284,15 @@ function infographic(p) {
       if (c.label) headline(ctx, X, c.label, cx, cy + 90 * u, { size: fitSize(ctx, X, c.label, 'body', 700, (land ? S.w * .36 : S.w * .9) * .92, 50 * u), color: P.ink, at: .8, lt, family: 'body', weight: 700, maxWidth: land ? S.w * .36 : S.w * .9 }); }
     // دائرة نسبة
     if (d.donut) { const dn = d.donut, cx = land ? S.x + S.w * .8 : S.x + S.w * .27, cy = land ? S.y + S.h * .66 : S.y + S.h * .5, R = (land ? 92 : 120) * u, k = EASE.cinematic(prog(lt, 1, 2.6)) * dn.value / 100;
-      X.lineWidth = 34 * u; X.lineCap = 'round'; X.strokeStyle = 'rgba(241,236,225,.12)'; X.beginPath(); X.arc(cx, cy, R, 0, 7); X.stroke();
+      X.lineWidth = 34 * u; X.lineCap = 'round'; X.strokeStyle = PM.withAlpha(P.ink, .12); X.beginPath(); X.arc(cx, cy, R, 0, 7); X.stroke();
       X.strokeStyle = P.acc; X.beginPath(); X.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); X.stroke();
       ctx.text(X, Math.round(k * 100) + '%', cx, cy + R * .2, { family: 'num', weight: 900, size: R * .56, color: P.ink, dir: 'ltr' });
       ctx.text(X, dn.label || '', cx, cy + R + 62 * u, { family: 'body', weight: 700, size: 34 * u, color: P.ink, alpha: clamp((lt - 1.4) * 3), maxWidth: R * 2.6 }); }
     // أعمدة مقارنة (تكبر بزنبرك + تتابع)
     if (d.bars) { const bs = d.bars, mx = Math.max(...bs.map(b => b.value)), bx = land ? S.x : S.x + S.w * .5, bw = land ? S.w * .55 : S.w * .5, by = land ? S.y + S.h * .2 : S.y + S.h * .36, gh = (land ? S.h * .58 : S.h * .3) / bs.length;
       bs.forEach((b, i) => { const k = Math.max(0, PM.springAt(lt, 1.2 + i * .12, 'soft')), y = by + i * gh, w = (bw * .62) * b.value / mx * k;
-        X.fillStyle = 'rgba(241,236,225,.08)'; PM.rrect(X, bx, y + gh * .45, bw * .62, gh * .32, gh * .16); X.fill();
-        X.fillStyle = i === bs.findIndex(z => z.value === mx) ? P.acc : '#8C857B'; PM.rrect(X, bx + bw * .62 - w, y + gh * .45, w, gh * .32, gh * .16); X.fill();
+        X.fillStyle = PM.withAlpha(P.ink, .08); PM.rrect(X, bx, y + gh * .45, bw * .62, gh * .32, gh * .16); X.fill();
+        X.fillStyle = i === bs.findIndex(z => z.value === mx) ? P.acc : P.mut; PM.rrect(X, bx + bw * .62 - w, y + gh * .45, w, gh * .32, gh * .16); X.fill();
         ctx.text(X, b.label, bx + bw, y + gh * .7, { family: 'body', weight: 700, size: Math.min(36 * u, gh * .3), color: P.ink, align: 'right', alpha: clamp((lt - 1.1 - i * .1) * 4) });
         const inside = w > bw * .3; ctx.text(X, ctx.num(b.value * clamp(k)) + (b.suffix || ''), inside ? bx + bw * .62 - w + 18 * u : bx + bw * .62 - w - 12 * u, y + gh * .7, { family: 'num', weight: 900, size: Math.min(32 * u, gh * .28), color: inside ? darkC(ctx.P) : P.ink, align: inside ? 'left' : 'right', dir: 'ltr', alpha: clamp(k) }); }); }
     // خط زمني
@@ -300,7 +301,7 @@ function infographic(p) {
       tl.forEach((e, i) => { const x = S.x + S.w * .95 - S.w * .9 * (i / Math.max(1, tl.length - 1)), kk = PM.springAt(lt, 2 + i * .4, 'pop');
         X.fillStyle = P.acc; X.beginPath(); X.arc(x, y, 14 * u * Math.max(0, kk), 0, 7); X.fill();
         ctx.text(X, e, x, y - 34 * u, { family: 'body', weight: 700, size: 30 * u, color: P.ink, alpha: clamp(kk) }); }); }
-    if (p.source) ctx.text(X, p.source, W / 2, S.y + S.h + 42 * u, { family: 'body', weight: 400, size: 26 * u, color: P.mut || '#8C857B', alpha: clamp((lt - 1) * 2) });
+    if (p.source) ctx.text(X, p.source, W / 2, S.y + S.h + 42 * u, { family: 'body', weight: 400, size: 26 * u, color: P.mut, alpha: clamp((lt - 1) * 2) });
   } };
 }
 
@@ -313,11 +314,11 @@ function product(p) {
     F2.fillStyle = darkC(L.P); F2.fillRect(0, 0, 640, 860); const g = F2.createLinearGradient(0, 0, 640, 860); g.addColorStop(0, PM.withAlpha(L.P.acc, .9)); g.addColorStop(1, PM.withAlpha(L.P.acc, .2)); F2.fillStyle = g; F2.fillRect(0, 520, 640, 340);
     F2.fillStyle = lightC(L.P); F2.font = '900 64px Inter'; F2.textAlign = 'center'; F2.fillText(p.boxTitle || 'PRODUCT', 320, 300); F2.font = '600 34px Inter'; F2.fillStyle = L.P.acc; F2.fillText(p.boxSub || '', 320, 360);
     const tex = new THREE.CanvasTexture(face); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-    const side = new THREE.MeshPhysicalMaterial({ color: '#1E1E1E', roughness: .35, metalness: .4, clearcoat: 1 });
+    const side = new THREE.MeshPhysicalMaterial({ color: mix(L.P.bg, L.P.ink, .1), roughness: .35, metalness: .4, clearcoat: 1 });
     const mats = [side, side, side, side, new THREE.MeshPhysicalMaterial({ map: tex, roughness: .3, clearcoat: 1 }), side];
     const box = this.box = new THREE.Mesh(new ctx.RoundedBoxGeometry(2.1, 2.85, .7, 6, .1), mats); st.add(box);
     const ring = this.ring = new THREE.Mesh(new THREE.TorusGeometry(2.6, .03, 16, 160), new THREE.MeshBasicMaterial({ color: new THREE.Color(L.P.acc).multiplyScalar(3), toneMapped: false })); ring.rotation.x = Math.PI / 2.2; st.add(ring);
-    const pl = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.05, .26, 96), new THREE.MeshPhysicalMaterial({ color: '#1A1A1A', roughness: .2, metalness: .6, clearcoat: 1 })); pl.position.y = -1.85; st.add(pl); this.pl = pl;
+    const pl = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.05, .26, 96), new THREE.MeshPhysicalMaterial({ color: mix(L.P.bg, L.P.ink, .07), roughness: .2, metalness: .6, clearcoat: 1 })); pl.position.y = -1.85; st.add(pl); this.pl = pl;
   }, draw(t, lt, ctx) {
     const X = ctx.X, L = this.L, { W, H, u, P, S } = L; paintBg(ctx, X, L, { glowAt: [W / 2, H * .5] });
     const T1 = p.featAt ?? 1.2, T2 = p.baAt ?? 4, T3 = p.priceAt ?? 6.3;
@@ -338,12 +339,12 @@ function product(p) {
     const bk = prog(lt, T2, T3); if (bk > 0 && bk < 1) {
       const a = EASE.expoOut(prog(lt, T2, T2 + .4)) * (1 - EASE.in(prog(lt, T3 - .35, T3))), split = W * (1 - EASE.cinematic(prog(lt, T2 + .5, T3 - .6)));
       X.save(); X.globalAlpha = a; const bx = S.x, by = H / 2 - S.h * .22, bw = S.w, bh = S.h * .44;
-      PM.rrect(X, bx, by, bw, bh, 30 * u); X.fillStyle = '#2B2B2B'; X.fill();
-      ctx.text(X, p.before || 'قبل', bx + bw / 2, by + bh / 2 + 20 * u, { family: 'body', weight: 700, size: 60 * u, color: '#777' });
+      PM.rrect(X, bx, by, bw, bh, 30 * u); X.fillStyle = mix(P.bg, P.ink, .12); X.fill();
+      ctx.text(X, p.before || 'قبل', bx + bw / 2, by + bh / 2 + 20 * u, { family: 'body', weight: 700, size: 60 * u, color: P.mut });
       X.save(); X.beginPath(); X.rect(split, by, W - split, bh); X.clip(); PM.rrect(X, bx, by, bw, bh, 30 * u); const g = X.createLinearGradient(bx, by, bx + bw, by + bh); g.addColorStop(0, P.acc); g.addColorStop(1, lightC(P)); X.fillStyle = g; X.fill();
       headline(ctx, X, p.after || 'بعد', bx + bw / 2, by + bh / 2 + 24 * u, { size: 76 * u, color: darkC(ctx.P), at: T2 + .6, lt }); X.restore();
-      X.fillStyle = '#fff'; X.fillRect(split - 3 * u, by - 10 * u, 6 * u, bh + 20 * u); X.restore();
-      ctx.text(X, 'قبل', bx + bw * .12, by - 24 * u, { family: 'body', weight: 700, size: 34 * u, color: '#999', alpha: a }); ctx.text(X, 'بعد', bx + bw * .88, by - 24 * u, { family: 'body', weight: 700, size: 34 * u, color: P.acc, alpha: a });
+      X.fillStyle = lightC(P); X.fillRect(split - 3 * u, by - 10 * u, 6 * u, bh + 20 * u); X.restore();
+      ctx.text(X, 'قبل', bx + bw * .12, by - 24 * u, { family: 'body', weight: 700, size: 34 * u, color: P.mut, alpha: a }); ctx.text(X, 'بعد', bx + bw * .88, by - 24 * u, { family: 'body', weight: 700, size: 34 * u, color: P.acc, alpha: a });
     }
     // السعر والدعوة
     if (lt > T3) { chip(ctx, X, p.price || '', W / 2, S.y + S.h * (L.por ? .1 : .1), { size: 64 * u, k: PM.springAt(lt, T3 + .1, 'bouncy'), bg: P.acc });
@@ -364,13 +365,13 @@ function parallax(p) {
     const img = p.layers && p.layers.map(n => ctx.img(n));
     const layers = img && img.every(Boolean) ? img.map((im, i) => ({ z: (img.length - 1 - i) * 1.4, draw: X2 => { const s = Math.max(W / im.width, H / im.height) * 1.12; X2.drawImage(im, W / 2 - im.width * s / 2, H / 2 - im.height * s / 2, im.width * s, im.height * s); } })) : [
       { z: 8, draw: X2 => { const g = X2.createLinearGradient(0, 0, 0, H); g.addColorStop(0, darkC(P)); g.addColorStop(.55, P.clay); g.addColorStop(.75, P.hi); X2.fillStyle = g; X2.fillRect(-W, -H, W * 3, H * 3); } },
-      { z: 6, draw: X2 => { const sy = H * (.5 + .05 * Math.sin(lt * .2)); PM.glow(X2, W * .62, sy, 420 * u, mix(P.hi, lightC(P), .5), .8); X2.fillStyle = mix(P.hi, lightC(P), .75); X2.beginPath(); X2.arc(W * .62, sy, 90 * u, 0, 7); X2.fill(); } },
+      { z: 6, draw: X2 => { const sy = H * (.5 + .05 * Math.sin(lt * .2)); PM.glow(X2, W * .62, sy, 420 * u, mix(P.hi, lightC(P), .5), .5); X2.fillStyle = mix(P.hi, lightC(P), .75); X2.beginPath(); X2.arc(W * .62, sy, 90 * u, 0, 7); X2.fill(); } },
       ridge(1, .58, .16, mix(P.clay, darkC(P), .45), 4, .25), ridge(2, .66, .14, mix(P.clay, darkC(P), .65), 2.4, .2), ridge(3, .76, .12, mix(P.clay, darkC(P), .8), 1.2, .12),
       { z: 0, draw: X2 => { X2.fillStyle = mix(P.clay, darkC(P), .93); X2.beginPath(); X2.moveTo(-W * .2, H * 1.2); for (let x = -W * .2; x <= W * 1.2; x += 10) X2.lineTo(x, H * .88 - Math.abs(PM.noise(x / (60 * u), 21)) * H * .08 - (x < W * .25 ? (W * .25 - x) * .6 : 0)); X2.lineTo(W * 1.2, H * 1.2); X2.fill(); } },
     ];
     // العنوان بين الطبقات (خلف المقدمة) — عمق حقيقي
     const titleZ = 1.8; const tLayer = { z: titleZ, draw: () => headline(ctx, X, p.title || '', W / 2, H * (L.por ? .36 : .34), { size: (L.por ? 130 : 120) * u, color: lightC(ctx.P), at: .6, lt, maxWidth: L.S.w }) };
-    if (!transparent(ctx)) { X.fillStyle = '#000'; X.fillRect(0, 0, W, H); }
+    if (!transparent(ctx)) { X.fillStyle = darkC(P); X.fillRect(0, 0, W, H); }
     PM.parallax(X, W, H, cam, [...layers, tLayer]);
     PM.particles(X, lt, { kind: 'dust', n: L.q === 'fast' ? 30 : 90, W, H, color: mix(P.hi, lightC(P), .6), seed: 4 });
     if (p.sub) ctx.text(X, p.sub, W / 2, H * (L.por ? .36 : .34) + 115 * u, { family: 'body', weight: 700, size: 52 * u, color: lightC(ctx.P), alpha: clamp((lt - 1.4) * 2), shadow: { blur: 18, y: 4, color: 'rgba(0,0,0,.5)' } });
@@ -381,19 +382,19 @@ function parallax(p) {
 function cinematic(p) {
   return { id: p.id, setup(ctx) { this.L = F(ctx, p); }, draw(t, lt, ctx) {
     const X = ctx.X, L = this.L, { W, H, u, P, S, dur } = L;
-    if (!transparent(ctx)) { X.fillStyle = '#0B0B0B'; X.fillRect(0, 0, W, H); }
+    if (!transparent(ctx)) { X.fillStyle = mix(darkC(P), '#000000', .45); X.fillRect(0, 0, W, H); } // fixed-color
     const push = 1 + .08 * EASE.float(prog(lt, 0, dur));
     X.save(); X.translate(W / 2, H / 2); X.scale(push, push); X.translate(-W / 2, -H / 2);
     // ضباب طبقات fbm
     for (let i = 0; i < (L.q === 'fast' ? 5 : 12); i++) { const r = PM.rng(i + 40), x = (r() * W * 1.4 - W * .2 + lt * (20 + r() * 40) * u) % (W * 1.4) - W * .2, y = H * (.35 + r() * .45);
       const g = X.createRadialGradient(x, y, 0, x, y, (300 + r() * 400) * u); g.addColorStop(0, PM.withAlpha(P.acc, .05 + r() * .05)); g.addColorStop(1, 'rgba(0,0,0,0)'); X.fillStyle = g; X.fillRect(0, 0, W, H); }
-    PM.particles(X, lt, { kind: 'embers', n: L.q === 'fast' ? 25 : 70, W, H, color: P.hi || '#FFB48A', seed: 9 });
+    PM.particles(X, lt, { kind: 'embers', n: L.q === 'fast' ? 25 : 70, W, H, color: P.hi || P.hi, seed: 9 });
     // العنوان: يظهر من الضوء مع لمعة
     const tk = EASE.cinematic(prog(lt, .5, 2.2)), TF = trackFit(X, p.title || '', 900, S.w / 1.08, (L.por ? 120 : 150) * u, .015), size = TF.size;   // 1.08 = أقصى زوم للكاميرا
     X.save(); X.font = `900 ${size}px Inter`; X.textAlign = 'center'; X.direction = 'ltr';
     try { X.letterSpacing = `${Math.min(TF.cap, lerp(30, 2, tk) * u)}px`; } catch (e) { }
     X.globalAlpha = tk; X.shadowColor = PM.withAlpha(P.acc, .9); X.shadowBlur = 50 * u * (1 - tk * .5);
-    const g = X.createLinearGradient(0, H * .45 - size, 0, H * .45); g.addColorStop(0, '#FFFFFF'); g.addColorStop(1, lightC(P)); X.fillStyle = g;
+    const g = X.createLinearGradient(0, H * .45 - size, 0, H * .45); g.addColorStop(0, mix(lightC(P), '#ffffff', .5)); g.addColorStop(1, lightC(P)); X.fillStyle = g; // fixed-color
     X.fillText(p.title || '', W / 2, H * .47); X.shadowBlur = 0;
     const tw = X.measureText(p.title || '').width, lk = prog(lt, 2.2, 3.4);
     if (lk > 0 && lk < 1) {                               // لمعة داخل الحروف نفسها (مو مستطيل فوقها)
@@ -407,7 +408,7 @@ function cinematic(p) {
     // وهج عدسة يعبر
     PM.lensFlare(X, lerp(-W * .1, W * 1.1, EASE.float(prog(lt, 1.6, 4.2))), H * .43, W, H, Math.sin(clamp(prog(lt, 1.6, 4.2)) * Math.PI) * .8);
     // أشرطة سينمائية
-    if (!transparent(ctx)) { const bh = (L.por ? H * .07 : H * .1) * EASE.expoOut(prog(lt, 0, 1)); X.fillStyle = '#000'; X.fillRect(0, 0, W, bh); X.fillRect(0, H - bh, W, bh); }
+    if (!transparent(ctx)) { const bh = (L.por ? H * .07 : H * .1) * EASE.expoOut(prog(lt, 0, 1)); X.fillStyle = '#000'; X.fillRect(0, 0, W, bh); X.fillRect(0, H - bh, W, bh); } // fixed-color
   } };
 }
 
@@ -436,7 +437,7 @@ function explainer(p) {
       const [x, y] = pos[i], R = (L.por ? 82 : 74) * u * Math.min(1, 4 / Math.max(4, n)), on = i === active;
       X.save(); X.translate(x, y); X.scale(Math.max(0, k), Math.max(0, k));
       if (on) PM.glow(X, 0, 0, R * 2.2, P.acc, .35 * fk);
-      X.fillStyle = on ? P.acc : '#262626'; X.beginPath(); X.arc(0, 0, R, 0, 7); X.fill(); X.strokeStyle = PM.withAlpha(P.acc, .6); X.lineWidth = 4 * u; X.stroke();
+      X.fillStyle = on ? P.acc : mix(P.bg, P.ink, .12); X.beginPath(); X.arc(0, 0, R, 0, 7); X.fill(); X.strokeStyle = PM.withAlpha(P.acc, .6); X.lineWidth = 4 * u; X.stroke();
       X.restore();
       ctx.text(X, s.icon || String(i + 1), x, y + R * .32 * k, { family: 'num', weight: 900, size: R * .9 * k, color: on ? darkC(ctx.P) : P.ink, dir: 'ltr' });
       ctx.text(X, s.label, x, y + R + 52 * u, { family: 'body', weight: 700, size: 40 * u, color: on ? P.acc : P.ink, alpha: clamp((lt - a - .15) * 4), maxWidth: L.por ? S.w * .5 : S.w * .26 });
@@ -452,7 +453,7 @@ function hybrid(p) {
   return { id: p.id, async setup(ctx) { C.setup.call(this.c = {}, ctx); T.setup.call(this.t = {}, ctx); K.setup.call(this.k = {}, ctx); this.L = F(ctx, p); }, draw(t, lt, ctx) {
     const X = ctx.X, L = this.L, { W, H, u, P, S } = L;
     C.draw.call(this.c, t, lt, ctx);                                 // خلفية كولاج
-    X.fillStyle = `rgba(20,20,20,${.55 * EASE.out(prog(lt, 2.4, 3.2))})`; X.fillRect(0, 0, W, H);
+    X.fillStyle = PM.withAlpha(darkC(P), .55 * EASE.out(prog(lt, 2.4, 3.2))); X.fillRect(0, 0, W, H);
     const over = new Proxy(ctx, { get: (o, k) => k === 'project' ? { ...o.project, transparent: true } : o[k] });   // نفس اللوحة، بس بلا خلفية
     if (lt > 2.2) T.draw.call(this.t, t, lt - 2.2, over);   // 3D فوقه
     K.draw.call(this.k, t, lt, over);                         // نص حركي فوق الكل
@@ -470,8 +471,8 @@ function endcard(p) {
     headline(ctx, X, p.name || '', W / 2, H * .42, { size: (L.por ? 120 : 110) * u, color: P.ink, at: .2, lt, maxWidth: S.w });
     headline(ctx, X, p.line || 'تابعني للمزيد من الشروحات', W / 2, H * .42 + 110 * u, { size: 52 * u, color: P.acc, at: .6, lt, family: 'body', weight: 700, maxWidth: S.w });
     const bk = PM.springAt(lt, 1, 'bouncy'), press = 1 - .08 * Math.sin(clamp(prog(lt, 1.8, 2.05)) * Math.PI), done = lt > 1.95;
-    if (bk > 0) { X.save(); X.translate(W / 2, H * .62); X.scale(bk * press, bk * press); PM.softShadow(X, 30, 10, .5); PM.rrect(X, -190 * u, -48 * u, 380 * u, 96 * u, 48 * u); X.fillStyle = done ? '#2A2A2A' : P.acc; X.fill(); PM.noShadow(X); X.restore();
-      ctx.text(X, done ? '✓ متابَع' : '+ متابعة', W / 2, H * .62 + 16 * u * bk, { family: 'body', weight: 700, size: 44 * u * bk, color: '#FFFFFF' }); }
+    if (bk > 0) { X.save(); X.translate(W / 2, H * .62); X.scale(bk * press, bk * press); PM.softShadow(X, 30, 10, .5); PM.rrect(X, -190 * u, -48 * u, 380 * u, 96 * u, 48 * u); X.fillStyle = done ? mix(P.bg, P.ink, .14) : P.acc; X.fill(); PM.noShadow(X); X.restore();
+      ctx.text(X, done ? '✓ متابَع' : '+ متابعة', W / 2, H * .62 + 16 * u * bk, { family: 'body', weight: 700, size: 44 * u * bk, color: done ? P.ink : onC(P, P.acc) }); }
     ctx.text(X, p.handle || '', W / 2, H * .62 + 120 * u, { family: 'num', weight: 600, size: 36 * u, color: P.ink, dir: 'ltr', alpha: clamp((lt - 1.2) * 2) });
   } };
 }

@@ -51,7 +51,7 @@ export function story(p) {
   return { id: p.id, setup(ctx) { this.L = base(ctx); }, draw(t, lt, ctx) {
     const X = ctx.X, { W, H, u, por, S } = this.L, P = ctx.P, dur = ctx.scene.dur, tod = (p.tod || 0) % 3, words = p.words || [];
     const jump = W * .9, trav = (p.n - 1) * jump - jump * (1 - EASE.cinematic(prog(lt, 0, .8))) + (p.n > 1 ? 0 : jump) + t * 26 * u;     // نفس الكاميرا عبر المشاهد كلها
-    const sky = [[P.bg, P.clay || P.acc, P.hi || P.acc], [PM.withAlpha(P.acc, 1), P.hi || P.acc, P.ink], ['#0E1626', P.bg, P.clay || P.acc]][tod], dark = tod !== 1;
+    const sky = [[P.bg, P.clay || P.acc, P.hi || P.acc], [PM.withAlpha(P.acc, 1), P.hi || P.acc, P.ink], [P.bg, P.bg, P.clay || P.acc]][tod], dark = tod !== 1;
     if (!ctx.project.transparent) { const g = X.createLinearGradient(0, 0, 0, H * .9); g.addColorStop(0, sky[0]); g.addColorStop(.62, sky[1]); g.addColorStop(1, sky[2]); X.fillStyle = g; X.fillRect(0, 0, W, H); }
     const sx = por ? W * .78 + trav * .015 % (W * .3) : W * (.42 - (p.n || 1) * .004 % .1), sy = H * (por ? .17 : .13); PM.glow(X, sx, sy, 300 * u, P.hi || P.acc, .55); X.fillStyle = P.ink; X.globalAlpha = .92; X.beginPath(); X.arc(sx, sy, 58 * u, 0, 7); X.fill(); X.globalAlpha = 1;
     const base0 = por ? .66 : .8, hill = (f, b, amp, seed, a, parallaxF) => { X.fillStyle = PM.withAlpha(P.bg, a); X.beginPath(); X.moveTo(0, H); for (let x = 0; x <= W + 16; x += 14) { const q = (x - trav * parallaxF) / (f * u); X.lineTo(x, H * b - (PM.noise(q, seed) * .7 + PM.noise(q * 2.7, seed + 3) * .3) * amp * H); } X.lineTo(W + 20, H); X.fill(); };
@@ -60,7 +60,7 @@ export function story(p) {
     const off = (1 - EASE.cinematic(prog(lt, 0, .8))) * -jump, out = EASE.cinematic(prog(lt, dur - .01, dur + .5)) * jump, ix = (por ? W * .5 : W * .235) + off + out, iy = por ? H * .345 : H * .45, R = (por ? 250 : 235) * u, bob = Math.sin(t * 1.5) * 7 * u;
     X.save(); X.fillStyle = 'rgba(0,0,0,.28)'; X.beginPath(); X.ellipse(ix, H * base0 + 8 * u, R * .8, 22 * u, 0, 0, 7); X.fill(); X.strokeStyle = PM.withAlpha(P.bg, .9); X.lineWidth = 12 * u; X.beginPath(); X.moveTo(ix, iy + R * .9); X.lineTo(ix, H * base0 + 30 * u); X.stroke();
     PM.softShadow(X, 50 * u, 26 * u, .4); X.fillStyle = P.ink; X.beginPath(); X.arc(ix, iy + bob, R, 0, 7); X.fill(); PM.noShadow(X); X.strokeStyle = P.acc; X.lineWidth = 14 * u; X.beginPath(); X.arc(ix, iy + bob, R - 20 * u, -Math.PI / 2, -Math.PI / 2 + 6.283 * EASE.inOut(prog(lt, .3, 1.2))); X.stroke();
-    if (p.icon) drawIcon(ctx, X, p.icon, ix, iy + bob, R * 1.06, lt, .55, 1, lum(P.bg) < lum(P.ink) ? P.bg : '#1b1b1b', P.acc, 12 * u); X.restore();
+    if (p.icon) drawIcon(ctx, X, p.icon, ix, iy + bob, R * 1.06, lt, .55, 1, lum(P.bg) < lum(P.ink) ? P.bg : P.ink, P.acc, 12 * u); X.restore();
     hill(210, base0 + .035, .035, 15, .97, 1); X.fillStyle = P.bg; X.fillRect(0, H * (base0 + .09), W, H);
     PM.particles(X, t, { kind: 'dust', n: 40, W, H: H * base0, color: P.ink, seed: 6 });
     const box = por ? { x: S.x, y: H * (base0 + .045), w: S.w, h: S.y + S.h - H * (base0 + .045) + 30 * u } : { x: W * .43, y: S.y + S.h * .12, w: S.x + S.w - W * .43, h: S.h * .56 };
@@ -78,7 +78,7 @@ export function captionStage(ids) {
     const X = ctx.X, { W, H, u, por, S } = base(ctx), P = ctx.P, k = EASE.expoOut(prog(t, L.start - .05, L.start + .2)) * (1 - prog(t, L.end + .1, L.end + .22)), str = L.words.map(w => w.w).join(' ');
     let s = (por ? 50 : 46) * u, Y; for (; s > 24; s *= .95) { Y = ctx.text.layout(X, str, { family: 'body', weight: 700, size: s, maxWidth: S.w * .94, lineHeight: 1.35 }); if (Y.lines.length <= 2 && Y.width <= S.w) break; }
     const n = Y.lines.length, h = n * s * 1.35 + s * .7, w = Y.width + s * 1.3, cx = S.x + S.w / 2, y0 = S.y + S.h - h + (por ? 10 : 20) * u;
-    X.save(); X.globalAlpha = k; PM.softShadow(X, 22 * u, 8 * u, .35); PM.rrect(X, cx - w / 2, y0 + (1 - k) * 20 * u, w, h, 22 * u); X.fillStyle = 'rgba(16,16,18,.88)'; X.fill(); PM.noShadow(X);
-    ctx.text.drawLayout(X, Y, cx, y0 + s * 1.16 + (1 - k) * 20 * u, { align: 'center', color: '#F7F5F0', perWord: i => { const q = L.words[i]; return q && t >= q.s && t < q.e + .08 ? { color: P.hi || P.acc } : {}; } }); X.restore();
+    X.save(); X.globalAlpha = k; PM.softShadow(X, 22 * u, 8 * u, .35); PM.rrect(X, cx - w / 2, y0 + (1 - k) * 20 * u, w, h, 22 * u); X.fillStyle = 'rgba(16,16,18,.88)'; X.fill(); PM.noShadow(X); // fixed-color
+    ctx.text.drawLayout(X, Y, cx, y0 + s * 1.16 + (1 - k) * 20 * u, { align: 'center', color: '#F7F5F0', perWord: i => { const q = L.words[i]; return q && t >= q.s && t < q.e + .08 ? { color: P.hi || P.acc } : {}; } }); X.restore(); // fixed-color
   } };
 }

@@ -16,6 +16,17 @@ winget install -e --id Google.Chrome
 
 على ماك: `brew install git python node ffmpeg` و `brew install --cask google-chrome`. بعدها افتح Claude Code من جديد.
 
+**لينكس (Ubuntu/Debian)** — من الطرفية (لو أنت root احذف `sudo`):
+
+```bash
+sudo apt update
+sudo apt install -y git python3 python3-pip ffmpeg nodejs npm fonts-noto-color-emoji wget
+wget https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+sudo apt install -y ./google-chrome-stable_current_amd64.deb
+```
+
+لا تستخدم `apt install chromium`: نسخة snap ما تشتغل مع البلجن. على لينكس وماك الأمر `python3` بدل `python`. لو طلعت رسالة `externally-managed-environment` فـ`setup_check.py --install` يثبت المكتبات لحسابك فقط (`--user`).
+
 **2) البلجن** (داخل Claude Code):
 
 ```

@@ -15,8 +15,10 @@ INSTALL = {   # البرنامج: (ويندوز, ماك, لينكس)
     'node': ('winget install -e --id OpenJS.NodeJS.LTS', 'brew install node', 'sudo apt install nodejs npm'),
     'ffmpeg': ('winget install -e --id Gyan.FFmpeg', 'brew install ffmpeg', 'sudo apt install ffmpeg'),
     'git': ('winget install -e --id Git.Git', 'brew install git', 'sudo apt install git'),
-    'chrome': ('winget install -e --id Google.Chrome', 'brew install --cask google-chrome', 'sudo apt install chromium'),
+    'chrome': ('winget install -e --id Google.Chrome', 'brew install --cask google-chrome',
+               'wget https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb && sudo apt install ./google-chrome-stable_current_amd64.deb'),
 }
+PY = 'python' if WIN else 'python3'
 MODULES = {'numpy': 'numpy', 'scipy': 'scipy', 'PIL': 'pillow', 'cv2': 'opencv-python', 'faster_whisper': 'faster-whisper'}
 
 def command(name):
@@ -27,6 +29,18 @@ def chrome():
         return None
     out = subprocess.run(['node', str(ROOT / 'engine' / 'find_chrome.js')], capture_output=True, text=True, encoding='utf-8')
     return out.stdout.strip() or None
+
+def chrome_runs(path):
+    """يشغّل المتصفح فعلًا: وجود الملف ما يكفي (غلاف snap مثلًا ما يشتغل)."""
+    if not has_puppeteer():
+        return True   # نعيد الفحص بعد تثبيت puppeteer-core
+    base = ROOT if (ROOT / 'node_modules' / 'puppeteer-core').is_dir() else ROOT / 'engine'
+    js = ("require(process.argv[1]).launch({executablePath:process.argv[2],headless:true,args:['--no-sandbox'],timeout:30000})"
+          ".then(b=>b.close()).then(()=>process.exit(0),e=>{console.error(e.message);process.exit(1)})")
+    try:
+        return subprocess.run(['node', '-e', js, str(base / 'node_modules' / 'puppeteer-core'), path], capture_output=True, timeout=60).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
 
 def missing_modules():
     importlib.invalidate_caches()
@@ -42,19 +56,30 @@ def report():
         if not ok:
             bad.append(label)
     line(sys.version_info >= (3, 10), f'Python {sys.version.split()[0]} (المطلوب 3.10 أو أحدث)',
-         'winget install -e --id Python.Python.3.12' if WIN else 'brew install python')
+         'winget install -e --id Python.Python.3.12' if WIN else 'brew install python' if MAC else 'sudo apt install python3')
     for name in ('node', 'ffmpeg', 'git'):
         line(bool(shutil.which(name)), name, command(name))
     line(bool(shutil.which('ffprobe')), 'ffprobe', command('ffmpeg'))
-    line(bool(chrome()), 'كروم أو إيدج', command('chrome') + '  (أو حدد CHROME_PATH)')
+    path = chrome()
+    line(bool(path) and chrome_runs(path), 'كروم أو إيدج (يشتغل)' , command('chrome') + '  (أو حدد CHROME_PATH لمتصفح يشتغل)')
+    if not (WIN or MAC):
+        emoji = subprocess.run(['fc-list', ':lang=und-zsye'], capture_output=True, text=True).stdout if shutil.which('fc-list') else ''
+        line(bool(emoji.strip()), 'خط الإيموجي', 'sudo apt install fonts-noto-color-emoji')
     miss = missing_modules()
-    line(not miss, 'مكتبات بايثون' + (f": ناقص {', '.join(miss)}" if miss else ''), 'python setup_check.py --install')
-    line(has_puppeteer(), 'puppeteer-core', 'python setup_check.py --install')
+    if miss and importlib.util.find_spec('pip') is None:
+        line(False, 'pip', 'brew install python' if MAC else 'sudo apt install python3-pip')
+    line(not miss, 'مكتبات بايثون' + (f": ناقص {', '.join(miss)}" if miss else ''), f'{PY} setup_check.py --install')
+    line(has_puppeteer(), 'puppeteer-core', f'{PY} setup_check.py --install')
     return bad
 
 def install():
-    if missing_modules():
-        subprocess.run([sys.executable, '-m', 'pip', 'install', '-r', str(ROOT / 'requirements.txt')], check=False)
+    if missing_modules() and importlib.util.find_spec('pip') is not None:
+        cmd = [sys.executable, '-m', 'pip', 'install', '-r', str(ROOT / 'requirements.txt')]
+        r = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace')
+        print(r.stdout[-2000:], r.stderr[-2000:], sep='\n')
+        if r.returncode and 'externally-managed-environment' in r.stderr:
+            print('ℹ بايثون النظام محمي، أثبّت لحسابك فقط (--user)')
+            subprocess.run(cmd + ['--user', '--break-system-packages'], check=False)
     npm = shutil.which('npm')
     if not has_puppeteer():
         if npm:

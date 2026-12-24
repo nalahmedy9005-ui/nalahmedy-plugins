@@ -20,7 +20,12 @@ NEUTRAL = {'palette': {'bg': '#101318', 'ink': '#F4F6FA', 'acc': '#4F8CFF', 'cla
            'display_font': None, 'support_font': None, 'caption_font': None, 'body_font': None, 'grain': .03, 'name': '', 'handle': ''}
 PROJECT_FILES = ('brand.json', 'montag-profile.json')
 
+_SAID = set()
+
 def _warn(msg):
+    if msg in _SAID:
+        return
+    _SAID.add(msg)
     enc = getattr(sys.stderr, 'encoding', None) or 'utf-8'
     print(msg.encode(enc, 'replace').decode(enc), file=sys.stderr)
 
@@ -60,6 +65,13 @@ def read(path, _depth=0):
         bad = [k for k in data['palette'] if k not in NEUTRAL['palette']]
         if bad:
             _warn(f'⚠ مفاتيح ألوان غير معروفة في {path}: {", ".join(bad)}. المقبول: bg, ink, acc, clay, hi, mut')
+    pal = own.get('palette')
+    if pal is not None:
+        ok = {k: v for k, v in pal.items() if isinstance(v, str) and re.fullmatch(r'#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})', v.strip())} if isinstance(pal, dict) else {}
+        bad = [k for k in pal if k not in ok] if isinstance(pal, dict) else ['palette']
+        if bad:
+            _warn(f'⚠ قيم ألوان غير صالحة في {path} (المطلوب #RRGGBB): {", ".join(bad)}. أتجاهلها')
+        own['palette'] = ok
     merged = _merge(base, own)
     return merged if merged.get('palette') or merged.get('name') or merged.get('publish') else None
 

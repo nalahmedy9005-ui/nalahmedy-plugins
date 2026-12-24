@@ -19,7 +19,7 @@ function chrome() {
 const J = JSON.parse(fs.readFileSync(jobsFile, 'utf8')), W = J.W || 1920, H = J.H || 1080, FPS = J.fps || 30;
 const angle = process.platform === 'win32' ? 'd3d11' : process.platform === 'darwin' ? 'metal' : 'gl';
 (async () => {
-  const br = await pup().launch({ executablePath: chrome(), headless: true, args: ['--allow-file-access-from-files', '--force-color-profile=srgb', '--font-render-hinting=none', `--use-angle=${angle}`, '--hide-scrollbars'] });
+  const br = await pup().launch({ executablePath: chrome(), headless: true, args: ['--allow-file-access-from-files', '--force-color-profile=srgb', '--font-render-hinting=none', ...(process.getuid && process.getuid() === 0 ? ['--no-sandbox'] : []), `--use-angle=${angle}`, '--hide-scrollbars'] });
   const pg = await br.newPage(); pg.on('pageerror', e => console.error('[kit] ' + e.message)); pg.on('console', m => { if (m.type() === 'error') console.error('[kit] ' + m.text()); });
   await pg.setViewport({ width: W, height: H, deviceScaleFactor: 1 });
   await pg.goto(pathToFileURL(path.join(__dirname, 'kit', 'kit.html')).href, { waitUntil: 'load' });

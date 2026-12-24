@@ -20,7 +20,7 @@ function displayFont(dir = process.cwd(), role = 'display') {
   return isFile(KIT_FONT) ? KIT_FONT : BUNDLED;
 }
 function fontFace(family, file = displayFont()) {
-  const vf = path.resolve(file) === path.resolve(BUNDLED) ? ';font-weight:200 1000' : '';
+  const vf = fs.readFileSync(file).subarray(0, 1024).includes('fvar') ? ';font-weight:100 1000' : '';   // خط متغير
   return `@font-face{font-family:${family};src:url(data:font/${/\.ttf$/i.test(file) ? 'ttf' : 'otf'};base64,${fs.readFileSync(file).toString('base64')})${vf}}`;
 }
 module.exports = { displayFont, fontFace, BUNDLED };

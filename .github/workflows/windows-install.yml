@@ -1,0 +1,33 @@
+# اختبار تثبيت على ويندوز (جهاز GitHub، بدون ملفات أي مستخدم). مجاني للمستودعات العامة.
+name: windows-install
+on:
+  workflow_dispatch:
+  push:
+    branches: ['dev/**']
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: plugins/nalahmedy-video
+    env:
+      PYTHONIOENCODING: utf-8
+      NV_QA_MODEL: none
+      NV_BRAND_FILE: none
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: ffmpeg
+        run: choco install ffmpeg -y --no-progress
+      - name: setup --install
+        run: python setup_check.py --install
+      - name: setup check
+        run: python setup_check.py
+      - name: colors
+        run: python motion-engine/test_colors.py
+      - name: voice tests
+        run: python motion-engine/test_voice.py
