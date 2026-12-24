@@ -2,6 +2,33 @@
 
 بلقن مونتاج نايف الأحمدي لـClaude Code.
 
+## التثبيت (مستخدم جديد)
+
+**1) البرامج** (ويندوز، من PowerShell، مرة وحدة):
+
+```powershell
+winget install -e --id Git.Git
+winget install -e --id Python.Python.3.12
+winget install -e --id OpenJS.NodeJS.LTS
+winget install -e --id Gyan.FFmpeg
+winget install -e --id Google.Chrome
+```
+
+على ماك: `brew install git python node ffmpeg` و `brew install --cask google-chrome`. بعدها افتح Claude Code من جديد.
+
+**2) البلجن** (داخل Claude Code):
+
+```
+/plugin marketplace add nalahmedy9005-ui/nalahmedy-plugins
+/plugin install nalahmedy-video@nalahmedy-plugins
+```
+
+**3) المكتبات:** أعد تشغيل Claude Code وقل له: **جهّز البلجن**. يفحص الناقص ويثبته بعد موافقتك (`setup_check.py`). أول تفريغ صوتي ينزّل نموذج Whisper من الإنترنت.
+
+خطوط تجارية ما تنشحن مع البلجن. بدونها يستخدم Cairo المجاني.
+
+## السكلات
+
 - **cinematic-video** — تيزر/مونتاج سينمائي لتصوير البوكيت 3 (شريط بحث، كشيدة تنضم، ذرات، حلقة تحميل، غطسة، دروب على الإيقاع، قلتش).
 - **claude-reacts** — للشروحات: كلود يطلع ويرد بإيموجي لما تذكره.
 

@@ -5,6 +5,8 @@ description: NALAHMEDY Motion Engine 1.1 — محرك موشن جرافيك ذك
 
 # NALAHMEDY Motion Engine 1.1 — AI-Powered Motion Graphics
 
+> 🎨 **حرية الإخراج:** القوالب والانتقالات والمؤثرات هنا خيارات. اقرأ `${CLAUDE_SKILL_DIR}/../references/creative-freedom.md`.
+
 > ⚙️ **توزيع الموديلات (إلزامي):** طبّق `${CLAUDE_SKILL_DIR}/../references/model-routing.md` — Sonnet للتنفيذ، Haiku للروتيني، Opus بموافقة بس.
 
 المحرك **جزء من البلقن** مو بلقن منفصل: يستخدم محرك الرندر الموجود (`video-ad-editor/motion`: Three.js + كانفس + بنك 110 حركة + فيزياء Rapier) ويضيف فوقه:

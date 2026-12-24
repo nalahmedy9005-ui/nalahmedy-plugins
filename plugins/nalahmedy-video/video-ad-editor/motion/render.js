@@ -14,7 +14,7 @@ const { VF_ENCODE } = require('../scripts/_chrome_flags.js');   // 🎨 ألوا
 require('./vendor.js')();
 const ROOT = path.resolve(__dirname, '..');                        // video-ad-editor (serves /motion, /scripts)
 const LOGOS = path.resolve(__dirname, '../../hook-assets/logos');
-const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const CHROME = require('../../engine/find_chrome.js')();
 let puppeteer; try { puppeteer = require('puppeteer-core'); } catch (e) { puppeteer = require(path.resolve(__dirname, '../../node_modules/puppeteer-core')); }
 
 const argv = process.argv.slice(2);

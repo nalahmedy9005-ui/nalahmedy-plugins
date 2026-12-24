@@ -1,0 +1,6 @@
+# الأساسية: يثبتها setup_check.py --install
+numpy
+scipy
+pillow
+opencv-python
+faster-whisper

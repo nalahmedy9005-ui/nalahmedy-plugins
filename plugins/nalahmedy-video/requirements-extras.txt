@@ -1,0 +1,5 @@
+# اختيارية لبعض السكلات (قص الشخص، نص 3D، خطوط): pip install -r requirements-extras.txt
+rembg[cpu]
+fonttools
+uharfbuzz
+soundfile
