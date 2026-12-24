@@ -17,7 +17,7 @@ const url = f => f ? pathToFileURL(path.resolve(path.dirname(process.argv[2]), f
   const UF = require('../user_font.js');
   await pg.addStyleTag({ content: UF.fontFace('T', UF.displayFont(path.dirname(path.resolve(process.argv[2])))) });   // خط الهوية النشطة، وإلا Cairo
   const SF = require('../brand.js').brand(path.dirname(path.resolve(process.argv[2]))).supportFont;
-  if (SF && fs.existsSync(SF)) await pg.addStyleTag({ content: UF.fontFace('C', SF) });   // الخط المساند للهوية
+  if (SF && fs.existsSync(SF)) await pg.addStyleTag({ content: UF.fontFace('S', SF) });   // الخط المساند للهوية
   await pg.evaluate(() => document.fonts.ready);
   const OUT = path.resolve(path.dirname(path.resolve(process.argv[2])), S.out);   // النسبي من مجلد spec مثل cover.py
   fs.mkdirSync(OUT, { recursive: true });

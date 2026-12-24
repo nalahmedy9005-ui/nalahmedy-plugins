@@ -136,7 +136,7 @@ async function layoutYT(S, IMG) {                            // ثمبنيل 16:
 
 window.render = async S => {
   if (S.theme) TH = Object.assign({}, TH, S.theme);
-  SUP = S.support ? 'C' : 'T';
+  SUP = S.support ? 'S' : 'T';
   [W, H] = S.fmt === '9x16' ? [1080, 1920] : S.fmt === '3x4' ? [1080, 1440] : [1920, 1080];
   cv.width = W; cv.height = H;
   for (const f of [font('T', 60), font('C', 60, 700)]) { try { await document.fonts.load(f); } catch (e) { } }

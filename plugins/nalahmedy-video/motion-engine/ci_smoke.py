@@ -12,6 +12,12 @@ words = 'هذا اختبار قصير للتثبيت على جهاز جديد'.s
 run(sys.executable, ROOT / 'motion-engine' / 'mne.py', 'voice', out / 'v.wav', '-o', out / 'video', '--words', out / 'w.json', '--project', 'ci', '--video', 'smoke', '--quality', 'fast')
 (out / 'spec.json').write_text(json.dumps({'out': 'cover', 'covers': [{'fmt': '3x4', 'file': 'c.png', 'title1': 'اختبار التثبيت', 'title2': 'جهاز جديد', 'chip': {'emoji': '✅', 'text': 'يشتغل من أول مرة'}}]}, ensure_ascii=False), encoding='utf-8')
 run(sys.executable, ROOT / 'engine' / 'cover' / 'cover.py', 'render', out / 'spec.json')
+# الخط المساند لازم يغيّر شكل الكفر فعلًا
+(out / 'brand.json').write_text(json.dumps({'name': 'ci', 'support_font': str(ROOT / 'video-ad-editor' / 'motion' / 'fonts' / 'Lalezar-Regular.ttf')}), encoding='utf-8')
+(out / 'spec2.json').write_text((out / 'spec.json').read_text(encoding='utf-8').replace('"cover"', '"cover2"'), encoding='utf-8')
+env['NV_BRAND_FILE'] = str(out / 'brand.json')
+run(sys.executable, ROOT / 'engine' / 'cover' / 'cover.py', 'render', out / 'spec2.json')
+assert (out / 'cover2' / 'c.png').read_bytes() != (out / 'cover' / 'c.png').read_bytes(), 'support_font not applied on cover'
 videos = list((out / 'video').rglob('*.mp4'))
 assert videos and max(v.stat().st_size for v in videos) > 20000, 'no video produced'
 assert (out / 'cover' / 'c.png').stat().st_size > 20000, 'no cover produced'
