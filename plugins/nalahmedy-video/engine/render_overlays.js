@@ -23,6 +23,7 @@ const angle = process.platform === 'win32' ? 'd3d11' : process.platform === 'dar
   const pg = await br.newPage(); pg.on('pageerror', e => console.error('[kit] ' + e.message)); pg.on('console', m => { if (m.type() === 'error') console.error('[kit] ' + m.text()); });
   await pg.setViewport({ width: W, height: H, deviceScaleFactor: 1 });
   await pg.goto(pathToFileURL(path.join(__dirname, 'kit', 'kit.html')).href, { waitUntil: 'load' });
+  await pg.addStyleTag({ content: require('./user_font.js').fontFace('T') });   // خط المستخدم، وإلا Cairo
   fs.mkdirSync(outDir, { recursive: true });
   for (const o of J.overlays) {
     if (only && o.name !== only) continue;

@@ -2,7 +2,7 @@
 const NV = require('./nv_env.js');
 const pup = NV.puppeteer();
 const fs = require('fs');
-const font = fs.readFileSync(require('path').join(__dirname, '../../engine/kit/fonts/tajarib.otf')).toString('base64');
+const font = fs.readFileSync(NV.displayFont()).toString('base64');
 const CARD = { x: 48, y: 48, w: 2995, h: 1685 }, BOX = { x: 3052, y: 1372, s: 740 };
 const PH = { cx: 1545, cy: 890, sw: 718, sh: 1560, bz: 48, r: 100 };
 const css = `@font-face{font-family:Tj;src:url(data:font/otf;base64,${font});} html,body{margin:0;background:transparent;width:3840px;height:2160px;overflow:hidden}`;

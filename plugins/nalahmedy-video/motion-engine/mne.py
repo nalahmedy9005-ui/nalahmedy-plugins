@@ -284,7 +284,7 @@ def finish_project(brief, out, plan, t, quality, qwhy, vd, hw, aspect, W, H, pla
     # الخطوط: KOMission للعناوين لو متوفر بجهاز المستخدم (ما ينشحن مع البلقن)
     fonts = {'display': 'Cairo', 'body': 'IBM Plex Sans Arabic', 'num': 'Inter'}; extra = []
     if brand.get('display_font'):
-        cand = [os.path.expanduser(r'~\AppData\Local\Microsoft\Windows\Fonts\KOMission-Black.otf'), r'C:\Windows\Fonts\KOMission-Black.otf', os.path.expanduser('~/Library/Fonts/KOMission-Black.otf'),
+        cand = [os.path.join(os.environ.get('NV_FONTS_DIR') or os.path.expanduser('~/.nalahmedy/fonts'), 'KOMission-Black.otf'), os.path.expanduser(r'~\AppData\Local\Microsoft\Windows\Fonts\KOMission-Black.otf'), r'C:\Windows\Fonts\KOMission-Black.otf', os.path.expanduser('~/Library/Fonts/KOMission-Black.otf'),
                 os.path.join(MOTION, 'fonts', 'KOMission-Black.otf'), os.environ.get('NV_FONT', '')]
         f = next((c for c in cand if c and os.path.exists(c)), None)
         if f:

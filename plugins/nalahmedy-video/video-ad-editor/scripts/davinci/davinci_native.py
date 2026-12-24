@@ -40,6 +40,18 @@ def park(tl):
     # رأس التشغيل بعد نهاية الفيديو: الإدراج هناك ما يزحزح أي قطعة
     f = F(P["total"] + 15); s = f // FPS
     tl.SetCurrentTimecode("01:%%02d:%%02d:%%02d" %% (s // 60, s %% 60, f %% FPS))
+_FONTS = None
+def pick_font(font, style):
+    # الخط غير مثبت بدافنشي؟ يرجع لخط عربي مثبت بدل ما يطلع النص فاضي
+    global _FONTS
+    if _FONTS is None:
+        try: _FONTS = resolve.Fusion().FontManager.GetFontList() or {}
+        except Exception: _FONTS = {}
+    if not _FONTS or font in _FONTS: return font, style
+    for f in ("Tajawal", "Cairo", "Arial"):
+        if f in _FONTS:
+            st = _FONTS[f]; return f, next((s for s in (style, "Black", "Bold", "Regular") if s in st), list(st)[0])
+    return font, style
 def new_title(tl, t0, trk, s, e, text, font, style, col, cx, cy, em, pop, label, spacing=None):
     park(tl)
     it = tl.InsertFusionTitleIntoTimeline("Text+")           # ينزل دائماً على V1 عند الرأس
@@ -47,6 +59,7 @@ def new_title(tl, t0, trk, s, e, text, font, style, col, cx, cy, em, pop, label,
     d = F(e) - F(s); dur = it.GetDuration()
     if d < dur: it.SetRightOffset(dur - d)                   # العنوان ما يطول أكثر من مدة المولّد الافتراضية (5 ث)
     tp = textplus(it)
+    font, style = pick_font(font, style)
     tp.SetInput("StyledText", text); tp.SetInput("Font", font); tp.SetInput("Style", style)
     tp.SetInput("Red1", col[0]); tp.SetInput("Green1", col[1]); tp.SetInput("Blue1", col[2])
     tp.SetInput("Center", {1: cx / TW, 2: 1.0 - cy / TH})

@@ -85,12 +85,24 @@ for x in SF:
 print("clips done",bad,flush=True)
 def park():
     f=F(TOTAL+20);s=f//60;tl.SetCurrentTimecode("01:%02d:%02d:%02d"%(s//60,s%60,f%60))
+_FONTS = None
+def pick_font(font, style):
+    # الخط غير مثبت بدافنشي؟ يرجع لخط عربي مثبت بدل ما يطلع النص فاضي
+    global _FONTS
+    if _FONTS is None:
+        try: _FONTS = resolve.Fusion().FontManager.GetFontList() or {}
+        except Exception: _FONTS = {}
+    if not _FONTS or font in _FONTS: return font, style
+    for f in ("Tajawal", "Cairo", "Arial"):
+        if f in _FONTS:
+            st = _FONTS[f]; return f, next((s for s in (style, "Black", "Bold", "Regular") if s in st), list(st)[0])
+    return font, style
 def title(x,s,e,first,trk):
     park();it=tl.InsertFusionTitleIntoTimeline("Text+");it.SetPosition({"trackIndex":trk,"startFrame":t0+F(s)});d=F(e)-F(s)
     it.SetEnd(t0+F(e))
     c=it.GetFusionCompByIndex(1);tp=[v for v in c.GetToolList(False).values() if v.GetAttrs()["TOOLS_RegID"]=="TextPlus"][0]
-    lat=x["lat"];S=x["em"]/TW
-    for k,v in dict(StyledText=x["text"],Font="Tajawal" if lat else "KOMission",Style=x.get("style","Black"),Red1=x["col"][0]/255,Green1=x["col"][1]/255,Blue1=x["col"][2]/255,Size=S,Center={1:x["cx"]/TW,2:1-x["cy"]/TH}).items(): tp.SetInput(k,v)
+    lat=x["lat"];S=x["em"]/TW;fn,st=pick_font("Tajawal" if lat else "KOMission",x.get("style","Black"))
+    for k,v in dict(StyledText=x["text"],Font=fn,Style=st,Red1=x["col"][0]/255,Green1=x["col"][1]/255,Blue1=x["col"][2]/255,Size=S,Center={1:x["cx"]/TW,2:1-x["cy"]/TH}).items(): tp.SetInput(k,v)
     if x.get("anchor",1)!=1: tp.SetInput("HorizontalLeftCenterRight",1 if x["anchor"]==2 else -1)
     if x.get("shadow"): tp.SetInput("Enabled3",1);tp.SetInput("Softness3",1);tp.SetInput("SoftnessX3",6);tp.SetInput("SoftnessY3",6);tp.SetInput("Offset3",{1:.008,2:-.008})
     if first and x["pop"]:

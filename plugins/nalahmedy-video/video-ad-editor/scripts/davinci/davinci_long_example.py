@@ -375,11 +375,23 @@ def build(tlname, limit=None):
     # ---- عناوين وكابشن
     park_tc = tc(F(TOTAL + 20))
     def textplus(it): return [v for v in it.GetFusionCompByIndex(1).GetToolList(False).values() if v.GetAttrs()["TOOLS_RegID"] == "TextPlus"][0]
+    _FONTS = None
+    def pick_font(font, style):
+        # الخط غير مثبت بدافنشي؟ يرجع لخط عربي مثبت بدل ما يطلع النص فاضي
+        nonlocal _FONTS
+        if _FONTS is None:
+            try: _FONTS = resolve.Fusion().FontManager.GetFontList() or {}
+            except Exception: _FONTS = {}
+        if not _FONTS or font in _FONTS: return font, style
+        for f in ("Tajawal", "Cairo", "Arial"):
+            if f in _FONTS:
+                st = _FONTS[f]; return f, next((s for s in (style, "Black", "Bold", "Regular") if s in st), list(st)[0])
+        return font, style
     def new_title(trk, s, e, text, font, col, cx, cy, em, pop, label, outline=0.05, fade=3):
         tl.SetCurrentTimecode(park_tc); it = tl.InsertFusionTitleIntoTimeline("Text+")
         it.SetPosition({"trackIndex": trk, "startFrame": t0 + F(s)}); d = F(e) - F(s); dur = it.GetDuration()
         if d < dur: it.SetRightOffset(dur - d)
-        tp = textplus(it); fn, st = FONTS[font]
+        tp = textplus(it); fn, st = pick_font(*FONTS[font])
         tp.SetInput("StyledText", text); tp.SetInput("Font", fn); tp.SetInput("Style", st)
         tp.SetInput("Red1", col[0]); tp.SetInput("Green1", col[1]); tp.SetInput("Blue1", col[2]); tp.SetInput("Center", {1: cx / TW, 2: 1.0 - cy / TH})
         if outline:

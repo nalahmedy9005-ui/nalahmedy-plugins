@@ -23,13 +23,7 @@ function puppeteer() {
   catch { return require('puppeteer-core'); }
 }
 
-// Title and caption font: NV_FONT, then the owner's fonts if they were added to kit/fonts, then the bundled Cairo.
-function displayFont() {
-  const dir = path.join(__dirname, '..', '..', 'engine', 'kit', 'fonts');
-  const found = [process.env.NV_FONT, path.join(dir, 'KOMission-Black.otf'), path.join(dir, 'tajarib.otf'), path.join(dir, 'Cairo-VF.ttf')]
-    .find(p => p && fs.existsSync(p));
-  if (!found) throw new Error('No caption font found. Set NV_FONT to a font file.');
-  return found;
-}
+// Title and caption font: NV_FONT, the user's local fonts, then the bundled Cairo (see engine/user_font.js).
+const { displayFont } = require('../../engine/user_font.js');
 
 module.exports = { WORK, chrome, puppeteer, displayFont };
