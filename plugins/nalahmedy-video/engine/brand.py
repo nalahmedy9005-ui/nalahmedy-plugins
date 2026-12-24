@@ -51,6 +51,15 @@ def read(path, _depth=0):
         pal = {'bg': c.get('bg'), 'ink': c.get('paper') or c.get('accent'), 'acc': c.get('primary') or c.get('highlight'),
                'clay': c.get('secondary'), 'hi': c.get('highlight'), 'mut': c.get('beige')}
         own['palette'] = {k: v for k, v in pal.items() if v}
+    if 'colors' in data and 'palette' not in data:
+        known = ('bg', 'ink', 'paper', 'accent', 'primary', 'highlight', 'secondary', 'beige')
+        bad = [k for k in c if k not in known] if isinstance(c, dict) else ['colors ليست كائنًا']
+        if bad:
+            _warn(f'⚠ ألوان غير معروفة في {path}: {", ".join(bad)}. المقبول: palette = bg, ink, acc, clay, hi, mut')
+    if isinstance(data.get('palette'), dict):
+        bad = [k for k in data['palette'] if k not in NEUTRAL['palette']]
+        if bad:
+            _warn(f'⚠ مفاتيح ألوان غير معروفة في {path}: {", ".join(bad)}. المقبول: bg, ink, acc, clay, hi, mut')
     merged = _merge(base, own)
     return merged if merged.get('palette') or merged.get('name') or merged.get('publish') else None
 

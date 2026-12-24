@@ -284,15 +284,16 @@ def finish_project(brief, out, plan, t, quality, qwhy, vd, hw, aspect, W, H, pla
     # خط العناوين من هوية المشروع لو متوفر بجهاز المستخدم (الخطوط التجارية ما تنشحن مع البلقن)
     fonts = {'display': 'Cairo', 'body': 'IBM Plex Sans Arabic', 'num': 'Inter'}; extra = []
     if brand.get('body_font') == 'Cairo': fonts['body'] = 'Cairo'
-    if brand.get('display_font'):
-        name = brand['display_font']
+    for role, slot, family, weight, ar in (('display_font', 'display', 'BrandDisplay', '900', 'العناوين'), ('support_font', 'body', 'BrandSupport', '400', 'المساند')):
+        name = brand.get(role)
+        if not name: continue
         dirs = [os.environ.get('NV_FONTS_DIR'), '~/.nalahmedy/fonts', '~/AppData/Local/Microsoft/Windows/Fonts', 'C:/Windows/Fonts', '~/Library/Fonts', os.path.join(MOTION, 'fonts')]
-        cand = [os.path.join(os.path.expanduser(d), name + e) for d in dirs if d for e in ('.otf', '.ttf')] + [os.environ.get('NV_FONT', '')]
+        cand = [os.path.expanduser(name)] + [os.path.join(os.path.expanduser(d), name + e) for d in dirs if d for e in ('.otf', '.ttf')] + [os.environ.get('NV_FONT', '') if slot == 'display' else '']
         f = next((c for c in cand if c and os.path.isfile(c)), None)
         if f:
-            fn = 'display' + os.path.splitext(f)[1].lower(); os.makedirs(os.path.join(out, 'fonts'), exist_ok=True); shutil.copy(f, os.path.join(out, 'fonts', fn))
-            extra.append({'family': 'BrandDisplay', 'file': 'fonts/' + fn, 'weight': '900'}); fonts['display'] = 'BrandDisplay'
-        else: say(f'⚠ خط العناوين «{name}» غير موجود على هذا الجهاز، أستخدم Cairo')
+            fn = slot + os.path.splitext(f)[1].lower(); os.makedirs(os.path.join(out, 'fonts'), exist_ok=True); shutil.copy(f, os.path.join(out, 'fonts', fn))
+            extra.append({'family': family, 'file': 'fonts/' + fn, 'weight': weight}); fonts[slot] = family
+        else: say(f'⚠ خط {ar} «{name}» غير موجود على هذا الجهاز، أستخدم الافتراضي')
     images = {}
     for k, v in (brief.get('assets') or {}).items():
         src = v if os.path.isabs(v) else os.path.join(os.getcwd(), v)

@@ -9,6 +9,12 @@ import { editorial, story } from './voiced.js';
 const { clamp, lerp, prog, kf, EASE, LIB } = PM;
 
 /* ── تخطيط مشترك يراعي المقاس والمنطقة الآمنة ── */
+// ألوان فاتحة وغامقة ومزج من لوحة الهوية (بدل ألوان ثابتة)
+const rgbOf = h => { let x = String(h || '').replace('#', ''); if (x.length === 3) x = [...x].map(c => c + c).join(''); return /^[0-9a-f]{6}/i.test(x) ? [0, 2, 4].map(i => parseInt(x.slice(i, i + 2), 16)) : null; };
+const lum = h => { const c = rgbOf(h); return c ? .2126 * c[0] + .7152 * c[1] + .0722 * c[2] : 128; };
+const lightC = P => lum(P.ink) >= lum(P.bg) ? P.ink : P.bg;
+const darkC = P => lum(P.ink) >= lum(P.bg) ? P.bg : P.ink;
+const mix = (a, b, k) => { const x = rgbOf(a), y = rgbOf(b); return x && y ? '#' + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join('') : a; };
 function F(ctx, p = {}) {
   const W = ctx.W, H = ctx.H, u = Math.min(W, H) / 1080, por = H > W * 1.15, land = W > H * 1.15;
   const sf = (ctx.project.mne && ctx.project.mne.safe) || { top: .08, bottom: .16, left: .06, right: .06 };
@@ -56,7 +62,7 @@ function chip(ctx, X, str, cx, cy, { size = 40, bg, fg, k = 1, pad = .55 } = {})
   X.translate(cx, cy); X.scale(k, k); PM.softShadow(X, 24 * k, 10, .35);
   PM.rrect(X, -w / 2, -h / 2, w, h, h / 2); X.fillStyle = bg || ctx.P.acc; X.fill(); PM.noShadow(X);
   X.restore();
-  ctx.text(X, str, cx, cy + size * .36 * k, { family: 'body', weight: 700, size: size * k, color: fg || '#141414' });
+  ctx.text(X, str, cx, cy + size * .36 * k, { family: 'body', weight: 700, size: size * k, color: fg || darkC(ctx.P) });
 }
 
 /* ═════════════ A. كولاج (قصاصات، صحف، تمزيق، ملصقات، قلم) ═════════════ */
@@ -88,13 +94,13 @@ function collage(p) {
       if (lt < o.at - .2) return;
       X.save(); PM.apply(X, tr, x + w / 2, y + h / 2);
       PM.softShadow(X, 40 * u, 22 * u, .55); PM.tornRect(X, x, y, w, h, o.seed, 10 * u);
-      X.fillStyle = o.kind === 'news' ? '#EDE6D6' : o.kind === 'note' ? '#F6D365' : '#F1ECE1'; X.fill(); PM.noShadow(X);
+      X.fillStyle = o.kind === 'news' ? '#EDE6D6' : o.kind === 'note' ? '#F6D365' : lightC(P); X.fill(); PM.noShadow(X);
       X.save(); PM.tornRect(X, x, y, w, h, o.seed, 10 * u); X.clip();
       if (o.kind === 'news') {               // صحيفة: ترويسة + عنوان + أعمدة رمادية (نص وهمي غير مقروء، مو أخبار مختلقة)
         X.fillStyle = '#1B1A17'; X.fillRect(x + w * .06, y + h * .155, w * .88, 4 * u);
         ctx.text(X, p.masthead || 'الجريدة', x + w / 2, y + h * .06 + 6 * u, { family: 'kufi', weight: 900, size: h * .07, color: '#1B1A17', baseline: 'top' });
         const hs = Math.min(h * .14, fitSize(ctx, X, p.headline || 'عنوان', 'display', 900, w * .86, h * .14));
-        headline(ctx, X, p.headline || 'عنوان الخبر', x + w / 2, y + h * .36, { size: hs, color: '#141414', at: o.at + .5, lt, maxWidth: w * .88, emph: p.emph || [] });
+        headline(ctx, X, p.headline || 'عنوان الخبر', x + w / 2, y + h * .36, { size: hs, color: darkC(ctx.P), at: o.at + .5, lt, maxWidth: w * .88, emph: p.emph || [] });
         for (let c = 0; c < 3; c++) for (let l = 0; l < 7; l++) { X.fillStyle = 'rgba(30,28,25,.28)'; X.fillRect(x + w * (.07 + c * .3), y + h * (.56 + l * .055), w * (.26 - (l === 6 ? .1 : 0)), h * .022); }
       } else if (o.kind === 'photo') {       // صورة مولّدة برمجياً (بلا صور أشخاص)
         const g = X.createLinearGradient(x, y, x, y + h); g.addColorStop(0, '#3B6E8F'); g.addColorStop(1, '#E8A283'); X.fillStyle = g; X.fillRect(x + w * .05, y + h * .07, w * .9, h * .7);
@@ -149,7 +155,7 @@ function three3d(p) {
     // أيقونات تقنية تدور حوله
     this.icons = (p.icons || ['AI', '3D', 'FX', '60']).map((s, i) => {
       const g = new THREE.Group(), b = new THREE.Mesh(new ctx.RoundedBoxGeometry(.9, .9, .22, 4, .16), new THREE.MeshPhysicalMaterial({ color: i % 2 ? '#2A2A2A' : L.P.acc, metalness: .3, roughness: .35, clearcoat: 1 }));
-      b.castShadow = true; g.add(b); const tp = ctx.textPlane(s, { family: 'num', weight: 900, size: 120, height: .42, color: i % 2 ? L.P.acc : '#141414' }); tp.position.z = .12; g.add(tp); add(g); return g;
+      b.castShadow = true; g.add(b); const tp = ctx.textPlane(s, { family: 'num', weight: 900, size: 120, height: .42, color: i % 2 ? L.P.acc : darkC(L.P) }); tp.position.z = .12; g.add(tp); add(g); return g;
     });
     if (p.title) { const tt = this.logo = ctx.extrudedText(p.title, { family: /[a-z]/i.test(p.title) ? 'num' : 'display', weight: 900, size: 220, height: p.titleH || (L.por ? .9 : .95), depth: .3, color: L.P.ink, sideColor: L.P.acc }); tt.position.set(0, p.titleY ?? (L.por ? -2.55 : -1.95), 1.2); st.add(tt); }
   }, draw(t, lt, ctx) {
@@ -242,7 +248,7 @@ function ui(p) {
       // الزر يُضغط
       const press = 1 - .06 * Math.sin(clamp(prog(lt, clickAt, clickAt + .22)) * Math.PI);
       X.save(); X.translate(btn.x + btn.w / 2, btn.y + btn.h / 2); X.scale(press, press); PM.rrect(X, -btn.w / 2, -btn.h / 2, btn.w, btn.h, btn.h / 2); X.fillStyle = P.acc; X.fill(); X.restore();
-      ctx.text(X, p.button || 'إنشاء', btn.x + btn.w / 2, btn.y + btn.h * .64, { family: 'body', weight: 700, size: btn.h * .42, color: '#141414' });
+      ctx.text(X, p.button || 'إنشاء', btn.x + btn.w / 2, btn.y + btn.h * .64, { family: 'body', weight: 700, size: btn.h * .42, color: darkC(ctx.P) });
       // قائمة تنفتح بعد النقر
       const mk = EASE.expoOut(prog(lt, clickAt + .2, clickAt + .7)), menu = p.menu || ['فيديو 9:16', 'فيديو 16:9', 'خلفية شفافة'];
       if (mk > 0) { const mh = dh * .07 * menu.length + dh * .02, mx = btn.x, my = btn.y - mh - dh * .02;
@@ -274,7 +280,7 @@ function infographic(p) {
     // العداد
     if (d.counter) { const c = d.counter, k = EASE.expoOut(prog(lt, .4, 2)), v = c.value * k, solo = !d.bars && !d.donut, cx = land && !solo ? S.x + S.w * .8 : W / 2, cy = solo ? S.y + S.h * .45 : land ? S.y + S.h * .36 : S.y + S.h * .23;
       ctx.text(X, (c.prefix || '') + ctx.num(v, c.decimals || 0) + (c.suffix || ''), cx, cy, { family: 'num', weight: 900, size: (solo ? 260 : 170) * u, color: P.acc, dir: 'ltr', shadow: { blur: 40, y: 0, color: PM.withAlpha(P.acc, .45) } });
-      if (c.label) headline(ctx, X, c.label, cx, cy + 90 * u, { size: fitSize(ctx, X, c.label, 'IBM Plex Sans Arabic', 700, (land ? S.w * .36 : S.w * .9) * .92, 50 * u), color: P.ink, at: .8, lt, family: 'body', weight: 700, maxWidth: land ? S.w * .36 : S.w * .9 }); }
+      if (c.label) headline(ctx, X, c.label, cx, cy + 90 * u, { size: fitSize(ctx, X, c.label, 'body', 700, (land ? S.w * .36 : S.w * .9) * .92, 50 * u), color: P.ink, at: .8, lt, family: 'body', weight: 700, maxWidth: land ? S.w * .36 : S.w * .9 }); }
     // دائرة نسبة
     if (d.donut) { const dn = d.donut, cx = land ? S.x + S.w * .8 : S.x + S.w * .27, cy = land ? S.y + S.h * .66 : S.y + S.h * .5, R = (land ? 92 : 120) * u, k = EASE.cinematic(prog(lt, 1, 2.6)) * dn.value / 100;
       X.lineWidth = 34 * u; X.lineCap = 'round'; X.strokeStyle = 'rgba(241,236,225,.12)'; X.beginPath(); X.arc(cx, cy, R, 0, 7); X.stroke();
@@ -287,7 +293,7 @@ function infographic(p) {
         X.fillStyle = 'rgba(241,236,225,.08)'; PM.rrect(X, bx, y + gh * .45, bw * .62, gh * .32, gh * .16); X.fill();
         X.fillStyle = i === bs.findIndex(z => z.value === mx) ? P.acc : '#8C857B'; PM.rrect(X, bx + bw * .62 - w, y + gh * .45, w, gh * .32, gh * .16); X.fill();
         ctx.text(X, b.label, bx + bw, y + gh * .7, { family: 'body', weight: 700, size: Math.min(36 * u, gh * .3), color: P.ink, align: 'right', alpha: clamp((lt - 1.1 - i * .1) * 4) });
-        const inside = w > bw * .3; ctx.text(X, ctx.num(b.value * clamp(k)) + (b.suffix || ''), inside ? bx + bw * .62 - w + 18 * u : bx + bw * .62 - w - 12 * u, y + gh * .7, { family: 'num', weight: 900, size: Math.min(32 * u, gh * .28), color: inside ? '#141414' : P.ink, align: inside ? 'left' : 'right', dir: 'ltr', alpha: clamp(k) }); }); }
+        const inside = w > bw * .3; ctx.text(X, ctx.num(b.value * clamp(k)) + (b.suffix || ''), inside ? bx + bw * .62 - w + 18 * u : bx + bw * .62 - w - 12 * u, y + gh * .7, { family: 'num', weight: 900, size: Math.min(32 * u, gh * .28), color: inside ? darkC(ctx.P) : P.ink, align: inside ? 'left' : 'right', dir: 'ltr', alpha: clamp(k) }); }); }
     // خط زمني
     if (d.timeline) { const tl = d.timeline, y = land ? S.y + S.h * .95 : S.y + S.h * .86, k = EASE.cinematic(prog(lt, 2, 3.6));
       X.strokeStyle = P.acc; X.lineWidth = 6 * u; X.beginPath(); X.moveTo(S.x + S.w * .95, y); X.lineTo(S.x + S.w * .95 - S.w * .9 * k, y); X.stroke();
@@ -304,8 +310,8 @@ function product(p) {
     const L = this.L = F(ctx, p), { THREE } = ctx;
     const st = this.st = ctx.stage3D({ fov: 30, camera: [0, 0, 12], env: 'room', tone: 'agx', bloom: { strength: .5, radius: .6, threshold: 1.1 } });
     const face = document.createElement('canvas'); face.width = 640; face.height = 860; const F2 = face.getContext('2d');
-    F2.fillStyle = '#141414'; F2.fillRect(0, 0, 640, 860); const g = F2.createLinearGradient(0, 0, 640, 860); g.addColorStop(0, PM.withAlpha(L.P.acc, .9)); g.addColorStop(1, PM.withAlpha(L.P.acc, .2)); F2.fillStyle = g; F2.fillRect(0, 520, 640, 340);
-    F2.fillStyle = '#F1ECE1'; F2.font = '900 64px Inter'; F2.textAlign = 'center'; F2.fillText(p.boxTitle || 'PRODUCT', 320, 300); F2.font = '600 34px Inter'; F2.fillStyle = L.P.acc; F2.fillText(p.boxSub || '', 320, 360);
+    F2.fillStyle = darkC(L.P); F2.fillRect(0, 0, 640, 860); const g = F2.createLinearGradient(0, 0, 640, 860); g.addColorStop(0, PM.withAlpha(L.P.acc, .9)); g.addColorStop(1, PM.withAlpha(L.P.acc, .2)); F2.fillStyle = g; F2.fillRect(0, 520, 640, 340);
+    F2.fillStyle = lightC(L.P); F2.font = '900 64px Inter'; F2.textAlign = 'center'; F2.fillText(p.boxTitle || 'PRODUCT', 320, 300); F2.font = '600 34px Inter'; F2.fillStyle = L.P.acc; F2.fillText(p.boxSub || '', 320, 360);
     const tex = new THREE.CanvasTexture(face); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
     const side = new THREE.MeshPhysicalMaterial({ color: '#1E1E1E', roughness: .35, metalness: .4, clearcoat: 1 });
     const mats = [side, side, side, side, new THREE.MeshPhysicalMaterial({ map: tex, roughness: .3, clearcoat: 1 }), side];
@@ -327,22 +333,22 @@ function product(p) {
     // المميزات
     (p.features || []).forEach((f, i) => { const n = p.features.length, a = T1 + i * .35, kk = PM.springAt(lt, a, 'pop') * (1 - EASE.in(prog(lt, T2 - .4, T2 - .1)));
       const side = i % 2 ? 1 : -1, row = (i + .5) / n;
-      chip(ctx, X, f, W / 2 + side * S.w * .3 + Math.sin(lt * 1.3 + i) * 8 * u, S.y + S.h * (.2 + row * .6), { size: 38 * u, k: kk, bg: i % 2 ? P.acc : '#F1ECE1' }); });
+      chip(ctx, X, f, W / 2 + side * S.w * .3 + Math.sin(lt * 1.3 + i) * 8 * u, S.y + S.h * (.2 + row * .6), { size: 38 * u, k: kk, bg: i % 2 ? P.acc : lightC(ctx.P) }); });
     // قبل / بعد بشريحة تمسح
     const bk = prog(lt, T2, T3); if (bk > 0 && bk < 1) {
       const a = EASE.expoOut(prog(lt, T2, T2 + .4)) * (1 - EASE.in(prog(lt, T3 - .35, T3))), split = W * (1 - EASE.cinematic(prog(lt, T2 + .5, T3 - .6)));
       X.save(); X.globalAlpha = a; const bx = S.x, by = H / 2 - S.h * .22, bw = S.w, bh = S.h * .44;
       PM.rrect(X, bx, by, bw, bh, 30 * u); X.fillStyle = '#2B2B2B'; X.fill();
       ctx.text(X, p.before || 'قبل', bx + bw / 2, by + bh / 2 + 20 * u, { family: 'body', weight: 700, size: 60 * u, color: '#777' });
-      X.save(); X.beginPath(); X.rect(split, by, W - split, bh); X.clip(); PM.rrect(X, bx, by, bw, bh, 30 * u); const g = X.createLinearGradient(bx, by, bx + bw, by + bh); g.addColorStop(0, P.acc); g.addColorStop(1, '#F1ECE1'); X.fillStyle = g; X.fill();
-      headline(ctx, X, p.after || 'بعد', bx + bw / 2, by + bh / 2 + 24 * u, { size: 76 * u, color: '#141414', at: T2 + .6, lt }); X.restore();
+      X.save(); X.beginPath(); X.rect(split, by, W - split, bh); X.clip(); PM.rrect(X, bx, by, bw, bh, 30 * u); const g = X.createLinearGradient(bx, by, bx + bw, by + bh); g.addColorStop(0, P.acc); g.addColorStop(1, lightC(P)); X.fillStyle = g; X.fill();
+      headline(ctx, X, p.after || 'بعد', bx + bw / 2, by + bh / 2 + 24 * u, { size: 76 * u, color: darkC(ctx.P), at: T2 + .6, lt }); X.restore();
       X.fillStyle = '#fff'; X.fillRect(split - 3 * u, by - 10 * u, 6 * u, bh + 20 * u); X.restore();
       ctx.text(X, 'قبل', bx + bw * .12, by - 24 * u, { family: 'body', weight: 700, size: 34 * u, color: '#999', alpha: a }); ctx.text(X, 'بعد', bx + bw * .88, by - 24 * u, { family: 'body', weight: 700, size: 34 * u, color: P.acc, alpha: a });
     }
     // السعر والدعوة
     if (lt > T3) { chip(ctx, X, p.price || '', W / 2, S.y + S.h * (L.por ? .1 : .1), { size: 64 * u, k: PM.springAt(lt, T3 + .1, 'bouncy'), bg: P.acc });
       const ck = PM.springAt(lt, T3 + .5, 'pop'), press = 1 - .07 * Math.sin(clamp(prog(lt, T3 + 1.3, T3 + 1.5)) * Math.PI);
-      chip(ctx, X, p.cta || 'جرّبه الآن', W / 2, S.y + S.h * .93, { size: 48 * u, k: ck * press, bg: '#F1ECE1' });
+      chip(ctx, X, p.cta || 'جرّبه الآن', W / 2, S.y + S.h * .93, { size: 48 * u, k: ck * press, bg: lightC(ctx.P) });
       if (lt > T3 + 1.3) PM.particles(X, lt, { kind: 'burst', at: T3 + 1.3, origin: [W / 2, S.y + S.h * .93], W, H, n: 40, color: P.acc, seed: 5 }); }
   } };
 }
@@ -354,20 +360,20 @@ function parallax(p) {
     const cam = PM.camera(lt, [{ at: 0, x: -W * .08, y: 0, zoom: 1.02 }, { at: dur, x: W * .08, y: -H * .03, zoom: 1.22, e: 'float' }], { handheld: L.q === 'fast' ? 0 : .3 });
     const ridge = (seed, base, amp, col, z, fog) => ({ z, draw: X2 => {
       X2.fillStyle = col; X2.beginPath(); X2.moveTo(-W * .5, H * 1.5); for (let x = -W * .5; x <= W * 1.5; x += 12) { const n = PM.noise(x / (300 * u), seed) * .6 + PM.noise(x / (90 * u), seed + 9) * .25; X2.lineTo(x, H * base - n * H * amp); } X2.lineTo(W * 1.5, H * 1.5); X2.fill();
-      if (fog) { const g = X2.createLinearGradient(0, H * (base - amp), 0, H * (base + .1)); g.addColorStop(0, 'rgba(241,236,225,0)'); g.addColorStop(1, PM.withAlpha('#F1ECE1', fog)); X2.fillStyle = g; X2.fillRect(-W, H * (base - amp), W * 3, H * .5); } } });
+      if (fog) { const g = X2.createLinearGradient(0, H * (base - amp), 0, H * (base + .1)); g.addColorStop(0, PM.withAlpha(lightC(P), 0)); g.addColorStop(1, PM.withAlpha(lightC(P), fog)); X2.fillStyle = g; X2.fillRect(-W, H * (base - amp), W * 3, H * .5); } } });
     const img = p.layers && p.layers.map(n => ctx.img(n));
     const layers = img && img.every(Boolean) ? img.map((im, i) => ({ z: (img.length - 1 - i) * 1.4, draw: X2 => { const s = Math.max(W / im.width, H / im.height) * 1.12; X2.drawImage(im, W / 2 - im.width * s / 2, H / 2 - im.height * s / 2, im.width * s, im.height * s); } })) : [
-      { z: 8, draw: X2 => { const g = X2.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1A1F2E'); g.addColorStop(.55, P.clay || '#B5573A'); g.addColorStop(.75, P.hi || '#E8A283'); X2.fillStyle = g; X2.fillRect(-W, -H, W * 3, H * 3); } },
-      { z: 6, draw: X2 => { const sy = H * (.5 + .05 * Math.sin(lt * .2)); PM.glow(X2, W * .62, sy, 420 * u, '#FFD7B8', .8); X2.fillStyle = '#FFE8D2'; X2.beginPath(); X2.arc(W * .62, sy, 90 * u, 0, 7); X2.fill(); } },
-      ridge(1, .58, .16, '#6B3A33', 4, .25), ridge(2, .66, .14, '#43272A', 2.4, .2), ridge(3, .76, .12, '#24171A', 1.2, .12),
-      { z: 0, draw: X2 => { X2.fillStyle = '#0D0A0B'; X2.beginPath(); X2.moveTo(-W * .2, H * 1.2); for (let x = -W * .2; x <= W * 1.2; x += 10) X2.lineTo(x, H * .88 - Math.abs(PM.noise(x / (60 * u), 21)) * H * .08 - (x < W * .25 ? (W * .25 - x) * .6 : 0)); X2.lineTo(W * 1.2, H * 1.2); X2.fill(); } },
+      { z: 8, draw: X2 => { const g = X2.createLinearGradient(0, 0, 0, H); g.addColorStop(0, darkC(P)); g.addColorStop(.55, P.clay); g.addColorStop(.75, P.hi); X2.fillStyle = g; X2.fillRect(-W, -H, W * 3, H * 3); } },
+      { z: 6, draw: X2 => { const sy = H * (.5 + .05 * Math.sin(lt * .2)); PM.glow(X2, W * .62, sy, 420 * u, mix(P.hi, lightC(P), .5), .8); X2.fillStyle = mix(P.hi, lightC(P), .75); X2.beginPath(); X2.arc(W * .62, sy, 90 * u, 0, 7); X2.fill(); } },
+      ridge(1, .58, .16, mix(P.clay, darkC(P), .45), 4, .25), ridge(2, .66, .14, mix(P.clay, darkC(P), .65), 2.4, .2), ridge(3, .76, .12, mix(P.clay, darkC(P), .8), 1.2, .12),
+      { z: 0, draw: X2 => { X2.fillStyle = mix(P.clay, darkC(P), .93); X2.beginPath(); X2.moveTo(-W * .2, H * 1.2); for (let x = -W * .2; x <= W * 1.2; x += 10) X2.lineTo(x, H * .88 - Math.abs(PM.noise(x / (60 * u), 21)) * H * .08 - (x < W * .25 ? (W * .25 - x) * .6 : 0)); X2.lineTo(W * 1.2, H * 1.2); X2.fill(); } },
     ];
     // العنوان بين الطبقات (خلف المقدمة) — عمق حقيقي
-    const titleZ = 1.8; const tLayer = { z: titleZ, draw: () => headline(ctx, X, p.title || '', W / 2, H * (L.por ? .36 : .34), { size: (L.por ? 130 : 120) * u, color: '#F1ECE1', at: .6, lt, maxWidth: L.S.w }) };
+    const titleZ = 1.8; const tLayer = { z: titleZ, draw: () => headline(ctx, X, p.title || '', W / 2, H * (L.por ? .36 : .34), { size: (L.por ? 130 : 120) * u, color: lightC(ctx.P), at: .6, lt, maxWidth: L.S.w }) };
     if (!transparent(ctx)) { X.fillStyle = '#000'; X.fillRect(0, 0, W, H); }
     PM.parallax(X, W, H, cam, [...layers, tLayer]);
-    PM.particles(X, lt, { kind: 'dust', n: L.q === 'fast' ? 30 : 90, W, H, color: '#FFE0C8', seed: 4 });
-    if (p.sub) ctx.text(X, p.sub, W / 2, H * (L.por ? .36 : .34) + 115 * u, { family: 'body', weight: 700, size: 52 * u, color: '#F1ECE1', alpha: clamp((lt - 1.4) * 2), shadow: { blur: 18, y: 4, color: 'rgba(0,0,0,.5)' } });
+    PM.particles(X, lt, { kind: 'dust', n: L.q === 'fast' ? 30 : 90, W, H, color: mix(P.hi, lightC(P), .6), seed: 4 });
+    if (p.sub) ctx.text(X, p.sub, W / 2, H * (L.por ? .36 : .34) + 115 * u, { family: 'body', weight: 700, size: 52 * u, color: lightC(ctx.P), alpha: clamp((lt - 1.4) * 2), shadow: { blur: 18, y: 4, color: 'rgba(0,0,0,.5)' } });
   } };
 }
 
@@ -387,7 +393,7 @@ function cinematic(p) {
     X.save(); X.font = `900 ${size}px Inter`; X.textAlign = 'center'; X.direction = 'ltr';
     try { X.letterSpacing = `${Math.min(TF.cap, lerp(30, 2, tk) * u)}px`; } catch (e) { }
     X.globalAlpha = tk; X.shadowColor = PM.withAlpha(P.acc, .9); X.shadowBlur = 50 * u * (1 - tk * .5);
-    const g = X.createLinearGradient(0, H * .45 - size, 0, H * .45); g.addColorStop(0, '#FFFFFF'); g.addColorStop(1, '#F1ECE1'); X.fillStyle = g;
+    const g = X.createLinearGradient(0, H * .45 - size, 0, H * .45); g.addColorStop(0, '#FFFFFF'); g.addColorStop(1, lightC(P)); X.fillStyle = g;
     X.fillText(p.title || '', W / 2, H * .47); X.shadowBlur = 0;
     const tw = X.measureText(p.title || '').width, lk = prog(lt, 2.2, 3.4);
     if (lk > 0 && lk < 1) {                               // لمعة داخل الحروف نفسها (مو مستطيل فوقها)
@@ -396,7 +402,7 @@ function cinematic(p) {
     }
     X.restore();
     if (p.sub) { const sk = EASE.expoOut(prog(lt, 2, 3)); const sub = p.sub.toUpperCase(), SF = trackFit(X, sub, 600, S.w * .94 / 1.08, 44 * u, .27); X.save(); X.font = `600 ${SF.size}px Inter`; X.textAlign = 'center'; try { X.letterSpacing = `${Math.min(SF.cap, lerp(.9, .27, sk) * SF.size)}px`; } catch (e) { } X.globalAlpha = sk; X.fillStyle = P.acc; X.fillText(sub, W / 2, H * .47 + 90 * u); X.restore(); }
-    if (p.arabic) headline(ctx, X, p.arabic, W / 2, p.title ? H * .47 + (L.por ? 200 : 180) * u : H * .5, { size: (p.title ? 58 : 104) * u, color: '#F1ECE1', at: p.title ? 2.6 : .5, lt, family: p.title ? 'body' : 'display', weight: p.title ? 700 : 900, maxWidth: S.w, emph: p.emph || [] });
+    if (p.arabic) headline(ctx, X, p.arabic, W / 2, p.title ? H * .47 + (L.por ? 200 : 180) * u : H * .5, { size: (p.title ? 58 : 104) * u, color: lightC(ctx.P), at: p.title ? 2.6 : .5, lt, family: p.title ? 'body' : 'display', weight: p.title ? 700 : 900, maxWidth: S.w, emph: p.emph || [] });
     X.restore();
     // وهج عدسة يعبر
     PM.lensFlare(X, lerp(-W * .1, W * 1.1, EASE.float(prog(lt, 1.6, 4.2))), H * .43, W, H, Math.sin(clamp(prog(lt, 1.6, 4.2)) * Math.PI) * .8);
@@ -432,7 +438,7 @@ function explainer(p) {
       if (on) PM.glow(X, 0, 0, R * 2.2, P.acc, .35 * fk);
       X.fillStyle = on ? P.acc : '#262626'; X.beginPath(); X.arc(0, 0, R, 0, 7); X.fill(); X.strokeStyle = PM.withAlpha(P.acc, .6); X.lineWidth = 4 * u; X.stroke();
       X.restore();
-      ctx.text(X, s.icon || String(i + 1), x, y + R * .32 * k, { family: 'num', weight: 900, size: R * .9 * k, color: on ? '#141414' : P.ink, dir: 'ltr' });
+      ctx.text(X, s.icon || String(i + 1), x, y + R * .32 * k, { family: 'num', weight: 900, size: R * .9 * k, color: on ? darkC(ctx.P) : P.ink, dir: 'ltr' });
       ctx.text(X, s.label, x, y + R + 52 * u, { family: 'body', weight: 700, size: 40 * u, color: on ? P.acc : P.ink, alpha: clamp((lt - a - .15) * 4), maxWidth: L.por ? S.w * .5 : S.w * .26 });
     });
     X.restore();
