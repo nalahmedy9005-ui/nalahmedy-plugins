@@ -1,0 +1,44 @@
+# تثبيت ماك من الصفر على جهاز GitHub بأوامر README. مجاني للمستودعات العامة، بلا أسرار ولا ملفات أي مستخدم.
+name: macos-install
+on:
+  workflow_dispatch:
+  push:
+    branches: ['dev/**']
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: plugins/nalahmedy-video
+    env:
+      PYTHONIOENCODING: utf-8
+      NV_QA_MODEL: none
+      NV_BRAND_FILE: none
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: README packages
+        run: |
+          brew install git python node ffmpeg
+          [ -d "/Applications/Google Chrome.app" ] || brew install --cask google-chrome
+      - name: setup --install
+        run: python3 setup_check.py --install
+      - name: setup check
+        run: python3 setup_check.py
+      - name: colors
+        run: python3 motion-engine/test_colors.py
+      - name: voice tests
+        run: python3 motion-engine/test_voice.py
+      - name: cover tests
+        run: node engine/cover/test_cover.js
+      - name: render video and cover
+        run: python3 motion-engine/ci_smoke.py ci_out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-output
+          path: |
+            plugins/nalahmedy-video/ci_out/cover
+            plugins/nalahmedy-video/ci_out/video/export

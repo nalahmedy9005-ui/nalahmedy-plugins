@@ -77,7 +77,7 @@ python engine/nv.py check|stills|overlays|preview|capcut|resolve plan.json
 لا يلزم كرت NVIDIA. جُرّبت الإضافة على Windows، ولم تُجرَّب بعد على macOS. التفاصيل والمتغيرات في [references/platform-support.md](references/platform-support.md).
 
 ## هوية مشروعك
-خطوط الهوية: `display_font` للعناوين، `support_font` للمساندة، `caption_font` للكابشن (اختياري، وإلا المساند).
+خطوط الهوية: `display_font` للعناوين، `support_font` للمساندة، `caption_font` للكابشن (اختياري، وإلا المساند)، `latin_font` للحروف الإنجليزية الناقصة من خط العناوين (اختياري، وإلا Inter المشحون بنفس الثقل والحجم).
 
 ضع `brand.json` بمجلد المشروع (أو `~/.nalahmedy-video/brand.json` مع `"folders"` أو `"projects"`):
 

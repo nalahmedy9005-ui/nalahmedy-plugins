@@ -19,9 +19,22 @@ function displayFont(dir = process.cwd(), role = 'display') {
   for (const d of dirs()) for (const n of NAMES) if (isFile(path.join(d, n))) return path.join(d, n);
   return isFile(KIT_FONT) ? KIT_FONT : BUNDLED;
 }
-function fontFace(family, file = displayFont()) {
+function fontFace(family, file = displayFont(), extra = '') {
   const vf = fs.readFileSync(file).subarray(0, 1024).includes('fvar') ? ';font-weight:100 1000' : '';   // خط متغير
-  return `@font-face{font-family:${family};src:url(data:font/${/\.ttf$/i.test(file) ? 'ttf' : 'otf'};base64,${fs.readFileSync(file).toString('base64')})${vf}}`;
+  return `@font-face{font-family:${family};src:url(data:font/${/\.ttf$/i.test(file) ? 'ttf' : 'otf'};base64,${fs.readFileSync(file).toString('base64')})${extra || vf}}`;
 }
-module.exports = { displayFont, fontFace, BUNDLED };
+/* الحروف اللاتينية الناقصة من خط الهوية (كثير من خطوط العناوين العربية بلا A-Z): خط لاتيني واحد بنفس الثقل وبحجم أرقام الخط الأصلي،
+   بدل ما يختار المتصفح خطًا من النظام. latin_font بملف الهوية، وإلا Inter المشحون (OFL). الحروف الموجودة بالخط الأصلي ما تتغير. */
+const LATIN = path.join(__dirname, 'kit', 'fonts', 'Inter-VF.ttf');
+async function installLatin(pg, dir, family = 'L', base = 'T', weight = 900) {
+  const own = brand(dir).latinFont, file = own && isFile(own) ? own : LATIN, probe = family + '0';
+  await pg.addStyleTag({ content: fontFace(probe, file, `;font-weight:${weight}`) });
+  const k = await pg.evaluate(async (base, probe, w) => {
+    const X = document.createElement('canvas').getContext('2d');
+    const h = async f => { try { await document.fonts.load(`${w} 200px ${f}`, '5'); } catch (e) { } X.font = `${w} 200px ${f}`; return X.measureText('5').actualBoundingBoxAscent; };
+    const a = await h(base), b = await h(probe); return a > 0 && b > 0 ? Math.min(1.25, Math.max(.85, a / b)) : 1;
+  }, base, probe, weight);
+  await pg.addStyleTag({ content: fontFace(family, file, `;font-weight:${weight};size-adjust:${(k * 100).toFixed(1)}%`) });
+}
+module.exports = { displayFont, fontFace, installLatin, BUNDLED };
 if (require.main === module) console.log(displayFont());

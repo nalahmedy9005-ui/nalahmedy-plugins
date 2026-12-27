@@ -18,6 +18,7 @@ const url = f => f ? pathToFileURL(path.resolve(path.dirname(process.argv[2]), f
   await pg.addStyleTag({ content: UF.fontFace('T', UF.displayFont(path.dirname(path.resolve(process.argv[2])))) });   // خط الهوية النشطة، وإلا Cairo
   const SF = require('../brand.js').brand(path.dirname(path.resolve(process.argv[2]))).supportFont;
   if (SF && fs.existsSync(SF)) await pg.addStyleTag({ content: UF.fontFace('S', SF) });   // الخط المساند للهوية
+  const DIR = path.dirname(path.resolve(process.argv[2])); await UF.installLatin(pg, DIR); if (SF && fs.existsSync(SF)) await UF.installLatin(pg, DIR, 'LS', 'S', 700);
   await pg.evaluate(() => document.fonts.ready);
   const OUT = path.resolve(path.dirname(path.resolve(process.argv[2])), S.out);   // النسبي من مجلد spec مثل cover.py
   fs.mkdirSync(OUT, { recursive: true });

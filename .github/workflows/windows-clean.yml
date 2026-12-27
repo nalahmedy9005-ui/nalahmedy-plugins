@@ -1,0 +1,19 @@
+# ويندوز نظيف بالكامل: حاوية Windows Server Core بلا بايثون ولا Node ولا متصفح ولا ffmpeg، وكل برنامج ينزل من مصدره الرسمي.
+name: windows-clean
+on:
+  workflow_dispatch:
+  push:
+    branches: ['dev/**']
+permissions:
+  contents: read
+jobs:
+  servercore:
+    runs-on: windows-2022
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - name: clean container
+        shell: powershell
+        run: |
+          docker run --rm -v "${{ github.workspace }}:C:\repo" mcr.microsoft.com/windows/servercore:ltsc2022 powershell -ExecutionPolicy Bypass -File C:\repo\.github\clean\windows_clean.ps1
+          exit $LASTEXITCODE

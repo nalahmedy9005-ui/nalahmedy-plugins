@@ -31,7 +31,7 @@ function joins(s) { const j = []; for (let i = 0; i < s.length - 1; i++) { const
 function kashida(s, n) { const j = joins(s); if (!j.length || n <= 0) return s; const per = new Array(j.length).fill(0); for (let i = 0; i < n; i++) per[(i * 7) % j.length]++; let out = '', k = 0; for (let i = 0; i < s.length; i++) { out += s[i]; if (k < j.length && j[k] === i) { out += 'ـ'.repeat(per[k]); k++; } } return out; }
 /* كتابة حرف حرف مع الحفاظ على شكل الوصل (ZWJ) */
 function typeSub(s, k) { const n = Math.round(cl(k) * s.length); let r = s.slice(0, n); if (n > 0 && n < s.length && isAr(r[n - 1]) && isAr(s[n]) && !NOLEFT.has(r[n - 1])) r += '‍'; return r; }
-function font(f, size, w = 700) { return `${w} ${size}px ${f}, C`; }   // تجارب مو موجود؟ يرجع لـCairo
+function font(f, size, w = 700) { return `${w} ${size}px ${f === 'T' ? 'T, L' : f}, C`; }   // تجارب مو موجود؟ يرجع لـCairo
 function wrap(s, maxW, size) { const words = s.split(' '), lines = []; let cur = ''; for (const w of words) { const t = cur ? cur + ' ' + w : w; if (measureT(t, 'T', size) > maxW && cur) { lines.push(cur); cur = w; } else cur = t; } if (cur) lines.push(cur); return lines; }
 /* خط تجارب: ذيل ق/ل/ف الأخير يمتد يسار الكلمة ← نرسم كل كلمة لحالها ونقيس بحدود الحبر الفعلية (مو عرض الحرف)
    عشان الذيل ما يدخل بالكلمة اللي بعده مهما تقلص السطر */
@@ -695,7 +695,7 @@ const SETUPS = { particles: particlesSetup, glass: glassSetup, icon: iconSetup, 
 window.setup = async o => {
   O = o; ST = {}; W = o.W || 1920; H = o.H || 1080; u = Math.min(W, H) / 1080; cv.width = W; cv.height = H;
   if (o.theme) Object.assign(TH, o.theme);
-  for (const f of [font('C', 60, 600), font('I', 60), font('T', 60)]) { try { await document.fonts.load(f); } catch (e) { /* خط ناقص (مثلاً تجارب) ← يرجع لـCairo */ } }
+  for (const f of [font('C', 60, 600), font('I', 60), font('T', 60)]) { try { await document.fonts.load(f, 'أب Ab 5'); } catch (e) { /* خط ناقص (مثلاً تجارب) ← يرجع لـCairo */ } }
   try { await document.fonts.ready; } catch (e) { }
   if (SETUPS[o.type]) await SETUPS[o.type]();
   return TYPES[o.type] && TYPES[o.type].marks ? TYPES[o.type].marks(o) : {};

@@ -24,6 +24,7 @@ const angle = process.platform === 'win32' ? 'd3d11' : process.platform === 'dar
   await pg.setViewport({ width: W, height: H, deviceScaleFactor: 1 });
   await pg.goto(pathToFileURL(path.join(__dirname, 'kit', 'kit.html')).href, { waitUntil: 'load' });
   await pg.addStyleTag({ content: require('./user_font.js').fontFace('T', require('./user_font.js').displayFont(path.dirname(path.resolve(process.argv[2])))) });   // خط المستخدم، وإلا Cairo
+  await require('./user_font.js').installLatin(pg, path.dirname(path.resolve(process.argv[2])));
   fs.mkdirSync(outDir, { recursive: true });
   for (const o of J.overlays) {
     if (only && o.name !== only) continue;

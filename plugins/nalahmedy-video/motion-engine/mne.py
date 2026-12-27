@@ -263,7 +263,7 @@ def voiced_plan(brief, out, hw, por, brand):
         if need == 'ui': say('⚠ ما عطيتني ' + msg + '، فالواجهة توضيحية مو حقيقية')
         else: raise SystemExit(f"❌ اتجاه «{DIR.DIRECTIONS[d]['ar']}» يحتاج {msg} في الموجز. ما نخترع محتوى بدالها.")
     v = brief.get('variant') or v; D = DIR.DIRECTIONS[d]; say(f"🧭 الاتجاه: {D['ar']} ({d}) · النسخة: {v}\n   السبب: {why}\n   {D['composition']} | {D['motion']} | {D['rhythm_ar']}")
-    quality, qwhy = auto_quality(brief, hw, total); scenes, cues, vo, caps, met = VO.plan(words, total, {**brief, '_por': por}, d, v, brand.get('name', ''))
+    total = VO.fit_total(words, total, {**brief, '_por': por}, d, v); quality, qwhy = auto_quality(brief, hw, total); scenes, cues, vo, caps, met = VO.plan(words, total, {**brief, '_por': por}, d, v, brand.get('name', ''))
     shots = []
     for i, f in enumerate(brief.get('shots') or []):
         if not os.path.exists(f): raise SystemExit(f'❌ لقطة الشاشة غير موجودة: {f}')
@@ -296,6 +296,9 @@ def finish_project(brief, out, plan, t, quality, qwhy, vd, hw, aspect, W, H, pla
             with open(f, 'rb') as h: head = h.read(1024)
             if b'fvar' in head: weight = '100 1000'   # خط متغير: نسجل كل الأوزان
             extra.append({'family': family, 'file': 'fonts/' + fn, 'weight': weight}); fonts[slot] = family
+            lat = NVB.locate_font(brand.get('latin_font')) or os.path.join(MOTION, 'fonts', 'Inter-VF.ttf')   # الحروف اللاتينية الناقصة من خط الهوية
+            ln = 'latin' + os.path.splitext(lat)[1].lower(); shutil.copy(lat, os.path.join(out, 'fonts', ln))
+            extra.append({'family': family + 'Latin', 'file': 'fonts/' + ln, 'weight': '900' if slot == 'display' else '700', 'match': family})
         else: say(f'⚠ خط {ar} «{name}» غير موجود على هذا الجهاز، أستخدم الافتراضي')
     images = {}
     for k, v in (brief.get('assets') or {}).items():

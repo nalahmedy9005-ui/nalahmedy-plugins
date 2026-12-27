@@ -32,4 +32,5 @@ jobs:
           python3 setup_check.py
           python3 motion-engine/test_colors.py
           python3 motion-engine/test_voice.py
+          node engine/cover/test_cover.js
           python3 motion-engine/ci_smoke.py ci_out

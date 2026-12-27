@@ -74,4 +74,10 @@ class Voice(unittest.TestCase):
         ws = V.synth_words('والنتيجة فيديو احترافي كامل بدون ما تظهر وجهك على الشاشة أبدا'); p = [w['w'] for w in V.phrase(ws)]; self.assertFalse(p[0] in ('ما', 'تظهر', 'وجهك'))
     def test_short_and_edge(self):
         for t in ('مرحبا', 'هل تعرف؟', 'كلمة ' * 60): w = V.synth_words(t); V.plan(w, w[-1]['e'] + 1.8, {'_por': True}, 'live-whiteboard', 'chalk'); V.plan(w, w[-1]['e'] + 1.8, {'_por': False}, 'kinetic-typography', 'stack')
+    def test_last_board_holds_without_tail_silence(self):
+        for tail in (0, .3, .9):                                              # صوت ينتهي مع آخر كلمة تقريبًا: المشهد يتمدد لين تنقرا الجملة
+            for por in (True, False):
+                b = {'_por': por}; t = V.fit_total(self.w, self.w[-1]['e'] + tail, b, 'live-whiteboard', 'white'); m = V.plan(self.w, t, b, 'live-whiteboard', 'white')[4]
+                self.assertGreaterEqual(m['holds'][-1], V.HOLD)
+        t = self.w[-1]['e'] + 6; self.assertEqual(V.fit_total(self.w, t, {'_por': True}, 'live-whiteboard', 'white'), t)      # ما يغيّر المدة لو كافية
 if __name__ == '__main__': unittest.main()

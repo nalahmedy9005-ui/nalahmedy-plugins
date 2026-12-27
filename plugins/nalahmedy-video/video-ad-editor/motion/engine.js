@@ -146,6 +146,12 @@ const FONT_FILES = [
 async function loadFonts(extra = []) {
   const list = FONT_FILES.map(([fam, file, weight]) => ({ fam, url: './fonts/' + file, weight })).concat(extra);
   await Promise.all(list.map(async f => { const face = new FontFace(f.fam, `url("${f.url}")`, { weight: f.weight || '400', style: 'normal' }); await face.load(); document.fonts.add(face); }));
+  for (const f of list) if (f.match) {                   // لاتيني بديل: نفس حجم أرقام الخط الأصلي، وثقله من الملف
+    const X = document.createElement('canvas').getContext('2d'), h = fam => { X.font = `${f.weight} 200px "${fam}"`; return X.measureText('5').actualBoundingBoxAscent; };
+    const a = h(f.match), b = h(f.fam), k = a > 0 && b > 0 ? Math.min(1.25, Math.max(.85, a / b)) : 1, st = document.createElement('style');
+    st.textContent = `@font-face{font-family:"${f.fam} Fit";src:url("${f.url}");font-weight:${f.weight};size-adjust:${(k * 100).toFixed(1)}%}`; document.head.appendChild(st);
+    await document.fonts.load(`${f.weight} 80px "${f.fam} Fit"`, 'Ab5'); LATIN[f.match] = f.fam + ' Fit';
+  }
   await document.fonts.ready;
   S.fontsReady = true;
 }
@@ -330,7 +336,9 @@ const RIGHT = new Set('اأإآدذرزوؤةٱژ'.split(''));
 const HARAKAT = /[ً-ٰٟۖ-ۭ]/;
 const isJoinable = ch => DUAL.has(ch) || RIGHT.has(ch);
 let FAMS = { display: 'Lalezar', body: 'IBM Plex Sans Arabic', num: 'Inter', kufi: 'Noto Kufi Arabic', cairo: 'Cairo' };
-function fontStr(family = 'body', weight = 700, size = 80) { const fam = FAMS[family] || family; return `${weight} ${size}px "${fam}"`; }
+const LATIN = {};                                      // خط الهوية ← الخط اللاتيني للحروف الناقصة منه (extraFonts[].match)
+function famStack(fam) { return LATIN[fam] ? `"${fam}", "${LATIN[fam]}", "Cairo"` : `"${fam}"`; }
+function fontStr(family = 'body', weight = 700, size = 80) { const fam = FAMS[family] || family; return `${weight} ${size}px ${famStack(fam)}`; }
 function applyFont(X, o) { X.font = o.font || fontStr(o.family || 'body', o.weight ?? 700, o.size || 80); }
 /* kashida positions: after a dual-joining letter, when the next base letter joins; priority ranked (seen/sad/lam-final zones first) */
 function kashidaSlots(word) {
@@ -769,7 +777,7 @@ async function boot() {
     }
     const tl = S.tl = (await jOpt(PROJ + 'timeline.json')) || {};
     S.bpm = tl.bpm || proj.bpm || 120; S.spb = 60 / S.bpm; S.bpb = tl.beatsPerBar || proj.beatsPerBar || 4;
-    await loadFonts((proj.extraFonts || []).map(f => ({ fam: f.family, url: PROJ + f.file, weight: f.weight || '400' })));
+    await loadFonts((proj.extraFonts || []).map(f => ({ fam: f.family, url: PROJ + f.file, weight: f.weight || '400', match: f.match })));
     // images: project.images {name: 'assets/x.png'}; '@logo/claude_mark' → hook-assets logos
     S.images = {};
     await Promise.all(Object.entries(proj.images || {}).map(async ([k, v]) => { S.images[k] = await loadImage(v.startsWith('@logos/') ? '/@logos/' + v.slice(7) : PROJ + v); }));
@@ -795,7 +803,7 @@ async function boot() {
     // canvas
     OUT.width = Math.round(S.W * SCALE); OUT.height = Math.round(S.H * SCALE); OX = OUT.getContext('2d');
     // motion-kit shim globals
-    G.BG = S.P.bg; G.INK = S.P.ink; G.ACC = S.P.acc; G.CLAY = S.P.clay; G.MUT = S.P.mut; G.FONT = FAMS[proj.mkFont || 'body'] ? `"${FAMS[proj.mkFont || 'body']}"` : '"IBM Plex Sans Arabic"';
+    G.BG = S.P.bg; G.INK = S.P.ink; G.ACC = S.P.acc; G.CLAY = S.P.clay; G.MUT = S.P.mut; G.FONT = FAMS[proj.mkFont || 'body'] ? famStack(FAMS[proj.mkFont || 'body']) : '"IBM Plex Sans Arabic"';
     // setup (الستيج أول)
     S.stage = null;
     if (stageDef) { const sg = S.stage = Object.assign(stageDef, { id: stageDef.id || 'stage', start: 0, end: S.dur, dur: S.dur, lines: [] }); sg.ctx = makeCtx(sg); CUR.scene = sg; if (sg.setup) await sg.setup(sg.ctx); }

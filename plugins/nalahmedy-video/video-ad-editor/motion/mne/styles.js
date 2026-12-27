@@ -48,7 +48,7 @@ function headline(ctx, X, str, x, y, { size, color, at = 0, lt, family = 'displa
     return { clipUp: out > 0 ? 'out' : (k < 1 ? 'in' : null), dy: (1 - k) * size * 1.1 - out * size * 1.1, color: emph.includes(w) || emph.includes(i) ? ctx.P.acc : undefined };
   } });
 }
-const fitSize = (ctx, X, str, family, weight, maxW, maxS) => { let s = maxS; X.save(); for (; s > 18; s -= 4) { X.font = `${weight} ${s}px "${family === 'display' ? (ctx.project.fonts?.display || 'Cairo') : family}"`; if (X.measureText(str).width <= maxW) break; } X.restore(); return s; };
+const fitSize = (ctx, X, str, family, weight, maxW, maxS) => { let s = maxS; X.save(); for (; s > 18; s -= 4) { X.font = ctx.font(family, weight, s); if (X.measureText(str).width <= maxW) break; } X.restore(); return s; };
 /* نص بتباعد حروف متحرك: الحجم والتباعد محسوبين حتى ما يتعدى العرض المتاح */
 function trackFit(X, str, weight, maxW, maxS, ratio) {   // أكبر حجم يدخل مع تباعد نهائي = الحجم × ratio
   X.save(); try { X.letterSpacing = '0px'; } catch (e) { }
@@ -58,7 +58,7 @@ function trackFit(X, str, weight, maxW, maxS, ratio) {   // أكبر حجم يد
 }
 function chip(ctx, X, str, cx, cy, { size = 40, bg, fg, k = 1, pad = .55 } = {}) {
   if (k <= 0) return;
-  X.save(); X.font = `700 ${size}px "${ctx.project.fonts?.body || 'IBM Plex Sans Arabic'}"`; X.direction = 'rtl';
+  X.save(); X.font = ctx.font('body', 700, size); X.direction = 'rtl';
   const w = X.measureText(ctx.text.westernDigits(str)).width + size * pad * 2, h = size * 1.7;
   X.translate(cx, cy); X.scale(k, k); PM.softShadow(X, 24 * k, 10, .35);
   PM.rrect(X, -w / 2, -h / 2, w, h, h / 2); X.fillStyle = bg || ctx.P.acc; X.fill(); PM.noShadow(X);
@@ -181,7 +181,7 @@ function kinetic(p) {
     const X = ctx.X, L = this.L, { W, H, u, P, S } = L; paintBg(ctx, X, L);
     const lines = p.lines || [];
     lines.forEach((ln, li) => {
-      const at = ln.at ?? li * 1.2, end = ln.hold ? L.dur + 1 : (ln.end ?? (lines[li + 1]?.at ?? L.dur + 1) - .05), size = (ln.size || 120) * u;
+      const at = ln.at ?? li * 1.2, end = ln.hold ? L.dur + 1 : (ln.end ?? (lines[li + 1]?.at ?? L.dur + 1) - .05); let size = (ln.size || 120) * u;
       if (lt < at - .1 || lt > end + .5) return;
       const y = S.y + S.h * (ln.y ?? (.3 + li * .18)), ex = ln.hold ? null : end - .1;
       if (ln.fx === 'kashida') {           // تمطيط بالكشيدة عند الوصلات الشرعية بس
@@ -204,6 +204,9 @@ function kinetic(p) {
           const out = ex != null ? prog(lt, ex + i * .01, ex + .25 + i * .01) : 0;
           X.save(); X.translate(x + cw / 2, y); X.scale(1, Math.max(0, k)); X.globalAlpha = clamp(k) * (1 - out); X.fillStyle = (ln.color === 'acc') ? P.acc : P.ink; X.textAlign = 'center'; X.fillText(ch, 0, -out * size * .4); X.restore(); x += cw; }
         X.restore(); return;
+      }
+      if (ln.words) {                      // سطر متزامن مع الصوت: يبقى سطرًا واحدًا داخل منطقة الأمان، بقياس الخط الفعلي مو بعدد الحروف
+        const w1 = ctx.text.layout(X, ln.text, { family: ln.family || 'display', weight: 900, size }).width; size *= Math.max(.55, Math.min(1, 1.96 * Math.min(W / 2 - S.x, S.x + S.w - W / 2) / w1));
       }
       const Ly = ctx.text.layout(X, ln.text, { family: ln.family || 'display', weight: 900, size, maxWidth: S.w, lineHeight: 1.2 }), n = Ly.words.length, beat = ln.words;
       ctx.text.drawLayout(X, Ly, W / 2, y, { color: P.ink, perWord: (i, w) => {

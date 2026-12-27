@@ -248,6 +248,13 @@ def scene_params(style, ws, full, a, n, variant, label, used, brand, por=True):
     return p
 SFX = {'pen': [], 'deep': [('boom', 0, .3)], 'tech': [('whoosh', 0, .3), ('shimmer', .9, .2)], 'hits': [], 'ui': [('slide', .1, .35), ('tick', 2.2, .4)], 'paper': [('swoosh-pass', .1, .35), ('slide', .55, .3), ('slide', .85, .3)], 'air': [('swoosh-pass', 0, .22)], 'print': [('slide', .02, .42)], 'travel': [('swoosh-pass', .3, .32)]}
 
+def fit_total(words, total, brief, direction, variant):
+    """يمدد آخر سبورة لين تكمل آخر جملة HOLD قبل النهاية أو بطاقة الختام، بدون ما يحتاج المستخدم يضيف صمت بصوته."""
+    for _ in range(4):
+        holds = plan(words, total, brief, direction, variant)[4].get('holds')
+        if not holds or holds[-1] >= HOLD: break
+        total = round(total + HOLD - holds[-1] + .01, 3)
+    return total
 def plan(words, total, brief, direction, variant, brand_name=''):
     """يرجع (مشاهد، مؤثرات، أسطر الصوت، معرفات الكابشن، مقاييس التزامن)."""
     dr = D.DIRECTIONS[direction]; por = brief['_por']; scenes, cues, used = [], [], []; styles = dr['scenes']; label = brief.get('label', '')
