@@ -21,7 +21,15 @@ $env:Path = "C:\Python312;C:\Python312\Scripts;C:\t\node;C:\t\ff\bin;C:\t\git\cm
 Step 'chrome' { npx.cmd --yes @puppeteer/browsers install chrome@stable --path C:\t\chrome; $global:LASTEXITCODE = 0; $env:CHROME_PATH = (Get-ChildItem C:\t\chrome -Recurse -Filter chrome.exe | Select-Object -First 1).FullName; if (-not $env:CHROME_PATH) { throw 'no chrome.exe' } }
 $env:PYTHONIOENCODING = 'utf-8'; $env:NV_QA_MODEL = 'none'; $env:NV_BRAND_FILE = 'none'
 Copy-Item C:\repo\plugins\nalahmedy-video C:\p -Recurse; Set-Location C:\p
-Step 'setup --install' { python setup_check.py --install }
+Step 'setup --install' {
+  python setup_check.py --install; $code = $LASTEXITCODE
+  if ($code -ne 0) {   # say what is missing in the public run page
+    [Console]::OutputEncoding = [Text.Encoding]::UTF8
+    $t = (cmd /c "python setup_check.py 2>&1") -join '%0A'
+    $b = (cmd /c "$env:CHROME_PATH --headless --no-sandbox --dump-dom about:blank 2>&1" | Select-Object -Last 4) -join '%0A'
+    Write-Host "::error title=windows-clean-report::$t%0Achrome: exit $LASTEXITCODE $b"; $global:LASTEXITCODE = $code; throw "exit $code"
+  }
+}
 Step 'setup check' { python setup_check.py }
 Step 'colors' { python motion-engine\test_colors.py }
 Step 'voice tests' { python motion-engine\test_voice.py }
