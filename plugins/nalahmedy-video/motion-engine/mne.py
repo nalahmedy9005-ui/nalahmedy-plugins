@@ -372,6 +372,7 @@ def render(proj, quality=None, k4=False, preview=False, workers=None):
     t0 = time.time(); r = subprocess.run(args, env=env_for_render(), capture_output=True, text=True, encoding='utf-8', errors='replace')
     dt = time.time() - t0; log = (r.stdout or '') + (r.stderr or '')
     open(os.path.join(proj, 'render.log'), 'w', encoding='utf-8').write(log)
+    if '[gl-fallback]' in log: log = log.split('[gl-fallback]', 1)[1]; say('⚠ كرت الشاشة ما فتح WebGL، والرندر انعاد برسم المعالج (أبطأ)')   # أخطاء المحاولة الأولى ما تُحسب على الثانية
     gpu = re.search(r'GPU: ([^\n·]+)', log); fpsm = re.search(r'([\d.]+) fps', log)
     if r.returncode != 0 or '[page error]' in log:
         say(log[-2500:]); raise SystemExit('❌ فشل الرندر — التفاصيل بـ render.log (يكمل من وين وقف لو أعدت بدون --fresh)')

@@ -142,7 +142,7 @@ function encode(frameDir, fps, out, startNumber = 0, count = null) {
 })().catch(e => {
   // كرت الشاشة ما يفتح WebGL (جهاز افتراضي، حاوية، أو تعريف ناقص): نعيد مرة وحدة برسم المعالج بدل ما نوقف. GL المحدد يدويًا يُحترم
   if (!process.env.GL && process.platform !== 'linux' && /WebGL context/i.test(String(e.stack || e))) {
-    console.log('⚠ كرت الشاشة ما يدعم WebGL هنا، أعيد الرندر برسم المعالج (أبطأ، نفس المشهد)');
+    console.log('[gl-fallback] ⚠ كرت الشاشة ما يدعم WebGL هنا، أعيد الرندر برسم المعالج (أبطأ، نفس المشهد)');
     const r = spawnSync(process.execPath, process.argv.slice(1), { stdio: 'inherit', env: { ...process.env, GL: 'swiftshader' } }); process.exit(r.status ?? 1);
   }
   console.error('❌ ' + (e.stack || e)); process.exit(1);

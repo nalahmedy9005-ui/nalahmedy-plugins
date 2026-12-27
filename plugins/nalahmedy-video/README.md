@@ -82,7 +82,7 @@ python engine/nv.py check|stills|overlays|preview|capcut|resolve plan.json
 
 ## دعم الأنظمة والإعدادات
 
-لا يلزم كرت NVIDIA. جُرّبت الإضافة على Windows، ولم تُجرَّب بعد على macOS. التفاصيل والمتغيرات في [references/platform-support.md](references/platform-support.md).
+لا يلزم كرت NVIDIA. جُرّبت الإضافة على Windows، ويُختبر التثبيت ورندر فيديو وكفر قصيرين آليًا على macOS وUbuntu (بلا دافنشي ولا كاب كت). التفاصيل والمتغيرات في [references/platform-support.md](references/platform-support.md).
 
 ## هوية مشروعك
 خطوط الهوية: `display_font` للعناوين، `support_font` للمساندة، `caption_font` للكابشن (اختياري، وإلا المساند)، `latin_font` للحروف الإنجليزية الناقصة من خط العناوين (اختياري، وإلا Inter المشحون بنفس الثقل والحجم).
