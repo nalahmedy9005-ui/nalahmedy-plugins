@@ -19,6 +19,7 @@ INSTALL = {   # البرنامج: (ويندوز, ماك, لينكس)
                'wget https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb && sudo apt install ./google-chrome-stable_current_amd64.deb'),
 }
 PY = 'python' if WIN else 'python3'
+MAC_PY = 'brew install python@3.13 && echo \'export PATH="$(brew --prefix python@3.13)/libexec/bin:$PATH"\' >> ~/.zprofile'
 MODULES = {'numpy': 'numpy', 'scipy': 'scipy', 'PIL': 'pillow', 'cv2': 'opencv-python', 'faster_whisper': 'faster-whisper'}
 
 def command(name):
@@ -57,8 +58,10 @@ def report():
         print(f"{'✅' if ok else '❌'} {label}" + ('' if ok else f'\n     {fix}'))
         if not ok:
             bad.append(label)
-    line(sys.version_info >= (3, 10), f'Python {sys.version.split()[0]} (المطلوب 3.10 أو أحدث)',
-         'winget install -e --id Python.Python.3.12' if WIN else 'brew install python' if MAC else 'sudo apt install python3')
+    # أحدث من 3.14: مكتبات التفريغ (av) قد ما يكون لها نسخة جاهزة، فالتثبيت كله يفشل. نقبله فقط لو المكتبات مثبتة فعلًا
+    ok = (3, 10) <= sys.version_info[:2] and (sys.version_info[:2] <= (3, 14) or not missing_modules())
+    line(ok, f'Python {sys.version.split()[0]} (المطلوب من 3.10 إلى 3.14)',
+         'winget install -e --id Python.Python.3.12' if WIN else MAC_PY if MAC else 'sudo apt install python3')
     for name in ('node', 'ffmpeg', 'git'):
         line(bool(shutil.which(name)), name, command(name))
     line(bool(shutil.which('ffprobe')), 'ffprobe', command('ffmpeg'))
@@ -69,7 +72,7 @@ def report():
         line(bool(emoji.strip()), 'خط الإيموجي', 'sudo apt install fonts-noto-color-emoji')
     miss = missing_modules()
     if miss and importlib.util.find_spec('pip') is None:
-        line(False, 'pip', 'brew install python' if MAC else 'sudo apt install python3-pip')
+        line(False, 'pip', MAC_PY if MAC else 'sudo apt install python3-pip')
     line(not miss, 'مكتبات بايثون' + (f": ناقص {', '.join(miss)}" if miss else ''), f'{PY} setup_check.py --install')
     line(has_puppeteer(), 'puppeteer-core', f'{PY} setup_check.py --install')
     return bad

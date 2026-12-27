@@ -22,7 +22,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: README packages
         run: |
-          brew install git python node ffmpeg
+          brew install git python@3.13 node ffmpeg
+          echo "$(brew --prefix python@3.13)/libexec/bin" >> "$GITHUB_PATH"
           [ -d "/Applications/Google Chrome.app" ] || brew install --cask google-chrome
       - name: setup --install
         run: |

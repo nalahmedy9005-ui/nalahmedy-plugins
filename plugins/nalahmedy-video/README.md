@@ -14,7 +14,15 @@ winget install -e --id Gyan.FFmpeg
 winget install -e --id Google.Chrome
 ```
 
-على ماك: `brew install git python node ffmpeg` و `brew install --cask google-chrome`. بعدها افتح Claude Code من جديد.
+على ماك (بايثون 3.13، لأن `brew install python` يعطي 3.15 وبعض المكتبات ما تدعمه بعد):
+
+```bash
+brew install git python@3.13 node ffmpeg
+brew install --cask google-chrome
+echo 'export PATH="$(brew --prefix python@3.13)/libexec/bin:$PATH"' >> ~/.zprofile
+```
+
+بعدها افتح طرفية جديدة وClaude Code من جديد.
 
 **لينكس (Ubuntu/Debian)** — من الطرفية (لو أنت root احذف `sudo`):
 
