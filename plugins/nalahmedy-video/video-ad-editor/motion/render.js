@@ -139,4 +139,11 @@ function encode(frameDir, fps, out, startNumber = 0, count = null) {
     const pr = spawnSync('ffprobe', ['-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=width,height,r_frame_rate,nb_frames,pix_fmt', '-of', 'csv=p=0', out]).stdout.toString().trim();
     console.log('✅ ' + out + '  [' + pr + ']');
   } finally { await browser.close(); srv.close(); }
-})().catch(e => { console.error('❌ ' + (e.stack || e)); process.exit(1); });
+})().catch(e => {
+  // كرت الشاشة ما يفتح WebGL (جهاز افتراضي، حاوية، أو تعريف ناقص): نعيد مرة وحدة برسم المعالج بدل ما نوقف. GL المحدد يدويًا يُحترم
+  if (!process.env.GL && process.platform !== 'linux' && /WebGL context/i.test(String(e.stack || e))) {
+    console.log('⚠ كرت الشاشة ما يدعم WebGL هنا، أعيد الرندر برسم المعالج (أبطأ، نفس المشهد)');
+    const r = spawnSync(process.execPath, process.argv.slice(1), { stdio: 'inherit', env: { ...process.env, GL: 'swiftshader' } }); process.exit(r.status ?? 1);
+  }
+  console.error('❌ ' + (e.stack || e)); process.exit(1);
+});
