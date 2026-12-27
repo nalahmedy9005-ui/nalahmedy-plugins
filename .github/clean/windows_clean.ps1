@@ -10,7 +10,8 @@ Write-Host '::notice title=windows-clean::container has no python, node, ffmpeg,
 New-Item -ItemType Directory C:\t | Out-Null; Set-Location C:\t
 Step 'python' { curl.exe -sSfLo py.exe https://www.python.org/ftp/python/3.12.10/python-3.12.10-amd64.exe; Start-Process .\py.exe '/quiet InstallAllUsers=1 PrependPath=1 TargetDir=C:\Python312' -Wait }
 Step 'node' {
-  $v = (curl.exe -sSf https://nodejs.org/dist/index.json | Out-String | ConvertFrom-Json | Where-Object lts | Select-Object -First 1).version
+  $all = curl.exe -sSf https://nodejs.org/dist/index.json | Out-String | ConvertFrom-Json
+  $v = ($all | Where-Object { $_.lts } | Select-Object -First 1).version; if (-not $v) { throw 'no LTS version found' }
   curl.exe -sSfLo n.zip "https://nodejs.org/dist/$v/node-$v-win-x64.zip"; tar.exe -xf n.zip; Rename-Item "node-$v-win-x64" node }
 Step 'ffmpeg' { curl.exe -sSfLo f.zip https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip; tar.exe -xf f.zip; Rename-Item (Get-ChildItem -Directory ffmpeg-*).Name ff }
 Step 'git' {

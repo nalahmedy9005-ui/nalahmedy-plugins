@@ -25,7 +25,14 @@ jobs:
           brew install git python node ffmpeg
           [ -d "/Applications/Google Chrome.app" ] || brew install --cask google-chrome
       - name: setup --install
-        run: python3 setup_check.py --install
+        run: |
+          which python3; python3 --version
+          if ! python3 setup_check.py --install > setup.log 2>&1; then
+            cat setup.log
+            echo "::error title=macos-setup::$(python3 --version) $(which python3)%0A$(grep -iE 'error|❌|⚠|ℹ' setup.log | tail -20 | awk '{printf "%s%%0A", $0}')"
+            exit 1
+          fi
+          cat setup.log
       - name: setup check
         run: python3 setup_check.py
       - name: colors
